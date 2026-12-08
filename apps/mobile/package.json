@@ -37,7 +37,7 @@
     "@lupira/cal-api": "*",
     "@lupira/cal-domain": "*",
     "@lupira/cal-tokens": "*",
-    "@maplibre/maplibre-react-native": "11.5.1",
+    "@maplibre/maplibre-react-native": "11.5.2",
     "@react-native-community/datetimepicker": "9.2.1",
     "@react-native-community/netinfo": "12.0.1",
     "@react-navigation/bottom-tabs": "^7.21.0",

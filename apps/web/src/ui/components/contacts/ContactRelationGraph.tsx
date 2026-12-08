@@ -217,7 +217,6 @@ export function ContactRelationGraph({
       nodes={rfNodes}
       edges={rfEdges}
       nodeTypes={nodeTypes}
-      colorMode="system"
       fitView
       fitViewOptions={{ padding: 0.15, maxZoom: 1 }}
       minZoom={0.2}
