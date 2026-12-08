@@ -21,7 +21,7 @@ COPY apps/web/ apps/web/
 RUN npm run build -w apps/web -- --outDir dist --emptyOutDir
 
 # --- backend publish ---
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 COPY nuget.config ./
 COPY src/LupiraCalBff/ ./LupiraCalBff/
@@ -32,7 +32,7 @@ RUN dotnet publish "./LupiraCalBff.csproj" -c $BUILD_CONFIGURATION -o /app/publi
 COPY --from=client /repo/apps/web/dist /app/publish/wwwroot
 
 # --- runtime ---
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS final
 WORKDIR /app
 RUN apt-get update \
  && apt-get install -y --no-install-recommends curl \
