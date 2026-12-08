@@ -60,6 +60,32 @@ import type {
 
 import { apiRequest } from '../../../transport';
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
+const jsonRequestOptions = <Method extends string>(method: Method, body: unknown, headers: globalThis.Parameters<typeof getHeaders>[number]) => ({
+  method,
+  headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
+  body: JSON.stringify(body),
+});
+
 export const getBootstrapMeUrl = () => {
 
 
@@ -73,26 +99,10 @@ export const getBootstrapMeUrl = () => {
  */
 export const bootstrapMe = async (nullBootstrapRequest?: null | BootstrapRequest, options?: Parameters<typeof apiRequest>[1]): Promise<ContainerDto[]> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<ContainerDto[]>(getBootstrapMeUrl(),
+  return apiRequest<ContainerDto[]>(getBootstrapMeUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(nullBootstrapRequest)
+    ...jsonRequestOptions('POST', nullBootstrapRequest, options?.headers)
   }
 );}
 
@@ -193,26 +203,10 @@ export const getCreateCalendarUrl = () => {
  */
 export const createCalendar = async (createCalendarRequest: CreateCalendarRequest, options?: Parameters<typeof apiRequest>[1]): Promise<ContainerDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<ContainerDto>(getCreateCalendarUrl(),
+  return apiRequest<ContainerDto>(getCreateCalendarUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createCalendarRequest)
+    ...jsonRequestOptions('POST', createCalendarRequest, options?.headers)
   }
 );}
 
@@ -231,26 +225,10 @@ export const getGrantCalendarOwnerUrl = (calendarId: string,) => {
 export const grantCalendarOwner = async (calendarId: string,
     grantOwnerRequest: GrantOwnerRequest, options?: Parameters<typeof apiRequest>[1]): Promise<OwnerGrantDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<OwnerGrantDto>(getGrantCalendarOwnerUrl(calendarId),
+  return apiRequest<OwnerGrantDto>(getGrantCalendarOwnerUrl(calendarId),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(grantOwnerRequest)
+    ...jsonRequestOptions('POST', grantOwnerRequest, options?.headers)
   }
 );}
 
@@ -324,26 +302,10 @@ export const getCreateSubscriptionUrl = (calendarId: string,) => {
 export const createSubscription = async (calendarId: string,
     createSubscriptionRequest: CreateSubscriptionRequest, options?: Parameters<typeof apiRequest>[1]): Promise<SubscriptionDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<SubscriptionDto>(getCreateSubscriptionUrl(calendarId),
+  return apiRequest<SubscriptionDto>(getCreateSubscriptionUrl(calendarId),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createSubscriptionRequest)
+    ...jsonRequestOptions('POST', createSubscriptionRequest, options?.headers)
   }
 );}
 
@@ -364,26 +326,10 @@ export const updateSubscription = async (calendarId: string,
     subscriptionId: string,
     updateSubscriptionRequest: UpdateSubscriptionRequest, options?: Parameters<typeof apiRequest>[1]): Promise<SubscriptionDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<SubscriptionDto>(getUpdateSubscriptionUrl(calendarId,subscriptionId),
+  return apiRequest<SubscriptionDto>(getUpdateSubscriptionUrl(calendarId,subscriptionId),
   {
     ...options,
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(updateSubscriptionRequest)
+    ...jsonRequestOptions('PUT', updateSubscriptionRequest, options?.headers)
   }
 );}
 
@@ -508,26 +454,10 @@ export const getCreateItemUrl = () => {
  */
 export const createItem = async (createCalendarItemRequest: CreateCalendarItemRequest, options?: Parameters<typeof apiRequest>[1]): Promise<CalendarItemDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<CalendarItemDto>(getCreateItemUrl(),
+  return apiRequest<CalendarItemDto>(getCreateItemUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createCalendarItemRequest)
+    ...jsonRequestOptions('POST', createCalendarItemRequest, options?.headers)
   }
 );}
 
@@ -554,26 +484,12 @@ export const getReadItemDraftsUrl = (params?: ReadItemDraftsParams,) => {
 export const readItemDrafts = async (readItemDraftsBody: string,
     params?: ReadItemDraftsParams, options?: Parameters<typeof apiRequest>[1]): Promise<ItemDraftDto[]> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<ItemDraftDto[]>(getReadItemDraftsUrl(params),
+  return apiRequest<ItemDraftDto[]>(getReadItemDraftsUrl(params),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'text/calendar', ...getHeaders(options?.headers) },
-    body: JSON.stringify(readItemDraftsBody)
+    headers: getHeaders({ 'Content-Type': 'text/calendar' }, options?.headers),
+    body: readItemDraftsBody
   }
 );}
 
@@ -615,26 +531,10 @@ export const getUpdateItemUrl = (id: string,) => {
 export const updateItem = async (id: string,
     updateCalendarItemRequest: UpdateCalendarItemRequest, options?: Parameters<typeof apiRequest>[1]): Promise<CalendarItemDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<CalendarItemDto>(getUpdateItemUrl(id),
+  return apiRequest<CalendarItemDto>(getUpdateItemUrl(id),
   {
     ...options,
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(updateCalendarItemRequest)
+    ...jsonRequestOptions('PUT', updateCalendarItemRequest, options?.headers)
   }
 );}
 
@@ -678,26 +578,10 @@ export const changeOccurrence = async (id: string,
     originalStart: string,
     changeOccurrenceRequest: ChangeOccurrenceRequest, options?: Parameters<typeof apiRequest>[1]): Promise<CalendarItemDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<CalendarItemDto>(getChangeOccurrenceUrl(id,originalStart),
+  return apiRequest<CalendarItemDto>(getChangeOccurrenceUrl(id,originalStart),
   {
     ...options,
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(changeOccurrenceRequest)
+    ...jsonRequestOptions('PUT', changeOccurrenceRequest, options?.headers)
   }
 );}
 
@@ -752,26 +636,10 @@ export const changeFollowingOccurrences = async (id: string,
     originalStart: string,
     changeFollowingOccurrencesRequest: ChangeFollowingOccurrencesRequest, options?: Parameters<typeof apiRequest>[1]): Promise<SeriesSplitDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<SeriesSplitDto>(getChangeFollowingOccurrencesUrl(id,originalStart),
+  return apiRequest<SeriesSplitDto>(getChangeFollowingOccurrencesUrl(id,originalStart),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(changeFollowingOccurrencesRequest)
+    ...jsonRequestOptions('POST', changeFollowingOccurrencesRequest, options?.headers)
   }
 );}
 
@@ -799,26 +667,10 @@ export const mergeItemMetadata = async (id: string,
     jsonObject: JsonObject,
     params?: MergeItemMetadataParams, options?: Parameters<typeof apiRequest>[1]): Promise<CalendarItemDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<CalendarItemDto>(getMergeItemMetadataUrl(id,params),
+  return apiRequest<CalendarItemDto>(getMergeItemMetadataUrl(id,params),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(jsonObject)
+    ...jsonRequestOptions('POST', jsonObject, options?.headers)
   }
 );}
 
@@ -837,26 +689,10 @@ export const getSetItemPromptUrl = (id: string,) => {
 export const setItemPrompt = async (id: string,
     setItemPromptRequest: SetItemPromptRequest, options?: Parameters<typeof apiRequest>[1]): Promise<CalendarItemDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<CalendarItemDto>(getSetItemPromptUrl(id),
+  return apiRequest<CalendarItemDto>(getSetItemPromptUrl(id),
   {
     ...options,
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(setItemPromptRequest)
+    ...jsonRequestOptions('PUT', setItemPromptRequest, options?.headers)
   }
 );}
 
@@ -907,26 +743,10 @@ export const getSetItemActionUrl = (id: string,) => {
 export const setItemAction = async (id: string,
     setItemActionRequest: SetItemActionRequest, options?: Parameters<typeof apiRequest>[1]): Promise<CalendarItemDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<CalendarItemDto>(getSetItemActionUrl(id),
+  return apiRequest<CalendarItemDto>(getSetItemActionUrl(id),
   {
     ...options,
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(setItemActionRequest)
+    ...jsonRequestOptions('PUT', setItemActionRequest, options?.headers)
   }
 );}
 
@@ -977,26 +797,10 @@ export const getCreateItemRelationUrl = (id: string,) => {
 export const createItemRelation = async (id: string,
     createRelationRequest: CreateRelationRequest, options?: Parameters<typeof apiRequest>[1]): Promise<RelationDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<RelationDto>(getCreateItemRelationUrl(id),
+  return apiRequest<RelationDto>(getCreateItemRelationUrl(id),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createRelationRequest)
+    ...jsonRequestOptions('POST', createRelationRequest, options?.headers)
   }
 );}
 

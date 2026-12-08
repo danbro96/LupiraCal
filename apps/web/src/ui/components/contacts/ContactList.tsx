@@ -9,7 +9,7 @@ import Typography from '@mui/material/Typography';
 import Paper from '@mui/material/Paper';
 import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
-import { NavLink, useLocation, useMatch, useSearchParams } from 'react-router-dom';
+import { NavLink, useLocation, useMatch, useSearchParams } from 'react-router';
 import { useCreateContact, useSetContactTags } from '@lupira/cal-api/query/contact';
 import type { ContactDto, ContactGroupDto, ContactReachChannel } from '@lupira/cal-api/models';
 import { ReachMedium } from '@lupira/cal-api/models';

@@ -1,6 +1,6 @@
 import MuiLink from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router';
 import { useSearchItems } from '@lupira/cal-api/query/cal';
 import { fmtWhen } from '@danbro96/lupira-domain-core/time';
 import { displayTitle } from '@danbro96/lupira-domain-events/itemLabels';

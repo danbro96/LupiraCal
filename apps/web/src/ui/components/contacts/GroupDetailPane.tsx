@@ -12,7 +12,7 @@ import Typography from '@mui/material/Typography';
 import MuiLink from '@mui/material/Link';
 import Box from '@mui/material/Box';
 import CloseIcon from '@mui/icons-material/Close';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router';
 import {
   useAddContactGroupMember,
   useDeleteContactGroup,

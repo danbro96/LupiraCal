@@ -8,7 +8,7 @@ import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
 import CloseFullscreenIcon from '@mui/icons-material/CloseFullscreen';
 import OpenInFullIcon from '@mui/icons-material/OpenInFull';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import { useQueries } from '@tanstack/react-query';
 import { Background, Controls, Handle, MarkerType, Panel, Position, ReactFlow } from '@xyflow/react';
 import type { Edge, Node, NodeProps } from '@xyflow/react';

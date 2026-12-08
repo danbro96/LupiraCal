@@ -2,7 +2,7 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import Typography from '@mui/material/Typography';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router';
 import { useGetContact } from '@lupira/cal-api/query/contact';
 import { useGetTopic } from '@lupira/cal-api/query/comms';
 import { groupMessagesByDay, topicHeadline } from '@lupira/cal-domain/topics';

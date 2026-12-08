@@ -59,6 +59,32 @@ import type {
 
 import { apiRequest } from '../../../transport';
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
+const jsonRequestOptions = <Method extends string>(method: Method, body: unknown, headers: globalThis.Parameters<typeof getHeaders>[number]) => ({
+  method,
+  headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
+  body: JSON.stringify(body),
+});
+
 export const getGetMeUrl = () => {
 
 
@@ -118,26 +144,10 @@ export const getSetMyContactUrl = () => {
  */
 export const setMyContact = async (setMyContactRequest: SetMyContactRequest, options?: Parameters<typeof apiRequest>[1]): Promise<void> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<void>(getSetMyContactUrl(),
+  return apiRequest<void>(getSetMyContactUrl(),
   {
     ...options,
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(setMyContactRequest)
+    ...jsonRequestOptions('PUT', setMyContactRequest, options?.headers)
   }
 );}
 
@@ -178,26 +188,10 @@ export const getCreateAddressBookUrl = () => {
  */
 export const createAddressBook = async (createAddressBookRequest: CreateAddressBookRequest, options?: Parameters<typeof apiRequest>[1]): Promise<AddressBookDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<AddressBookDto>(getCreateAddressBookUrl(),
+  return apiRequest<AddressBookDto>(getCreateAddressBookUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createAddressBookRequest)
+    ...jsonRequestOptions('POST', createAddressBookRequest, options?.headers)
   }
 );}
 
@@ -216,26 +210,10 @@ export const getUpdateAddressBookUrl = (addressBookId: string,) => {
 export const updateAddressBook = async (addressBookId: string,
     updateAddressBookRequest: UpdateAddressBookRequest, options?: Parameters<typeof apiRequest>[1]): Promise<AddressBookDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<AddressBookDto>(getUpdateAddressBookUrl(addressBookId),
+  return apiRequest<AddressBookDto>(getUpdateAddressBookUrl(addressBookId),
   {
     ...options,
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(updateAddressBookRequest)
+    ...jsonRequestOptions('PUT', updateAddressBookRequest, options?.headers)
   }
 );}
 
@@ -300,26 +278,10 @@ export const getGrantAddressBookOwnerUrl = (addressBookId: string,) => {
 export const grantAddressBookOwner = async (addressBookId: string,
     grantOwnerRequest: GrantOwnerRequest, options?: Parameters<typeof apiRequest>[1]): Promise<ContactOwnerGrantDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<ContactOwnerGrantDto>(getGrantAddressBookOwnerUrl(addressBookId),
+  return apiRequest<ContactOwnerGrantDto>(getGrantAddressBookOwnerUrl(addressBookId),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(grantOwnerRequest)
+    ...jsonRequestOptions('POST', grantOwnerRequest, options?.headers)
   }
 );}
 
@@ -399,26 +361,10 @@ export const getCreateContactUrl = () => {
  */
 export const createContact = async (createContactRequest: CreateContactRequest, options?: Parameters<typeof apiRequest>[1]): Promise<ContactDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<ContactDto>(getCreateContactUrl(),
+  return apiRequest<ContactDto>(getCreateContactUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createContactRequest)
+    ...jsonRequestOptions('POST', createContactRequest, options?.headers)
   }
 );}
 
@@ -436,26 +382,12 @@ export const getReadContactDraftsUrl = () => {
  */
 export const readContactDrafts = async (readContactDraftsBody: string, options?: Parameters<typeof apiRequest>[1]): Promise<ContactDraftDto[]> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<ContactDraftDto[]>(getReadContactDraftsUrl(),
+  return apiRequest<ContactDraftDto[]>(getReadContactDraftsUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'text/vcard', ...getHeaders(options?.headers) },
-    body: JSON.stringify(readContactDraftsBody)
+    headers: getHeaders({ 'Content-Type': 'text/vcard' }, options?.headers),
+    body: readContactDraftsBody
   }
 );}
 
@@ -497,26 +429,10 @@ export const getReviseContactUrl = (id: string,) => {
 export const reviseContact = async (id: string,
     reviseContactRequest: ReviseContactRequest, options?: Parameters<typeof apiRequest>[1]): Promise<ContactDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<ContactDto>(getReviseContactUrl(id),
+  return apiRequest<ContactDto>(getReviseContactUrl(id),
   {
     ...options,
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(reviseContactRequest)
+    ...jsonRequestOptions('PUT', reviseContactRequest, options?.headers)
   }
 );}
 
@@ -558,26 +474,10 @@ export const getMoveContactUrl = (id: string,) => {
 export const moveContact = async (id: string,
     moveContactRequest: MoveContactRequest, options?: Parameters<typeof apiRequest>[1]): Promise<ContactDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<ContactDto>(getMoveContactUrl(id),
+  return apiRequest<ContactDto>(getMoveContactUrl(id),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(moveContactRequest)
+    ...jsonRequestOptions('POST', moveContactRequest, options?.headers)
   }
 );}
 
@@ -626,26 +526,10 @@ export const getMarkContactDeceasedUrl = (id: string,) => {
 export const markContactDeceased = async (id: string,
     setDeceasedRequest: SetDeceasedRequest, options?: Parameters<typeof apiRequest>[1]): Promise<ContactDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<ContactDto>(getMarkContactDeceasedUrl(id),
+  return apiRequest<ContactDto>(getMarkContactDeceasedUrl(id),
   {
     ...options,
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(setDeceasedRequest)
+    ...jsonRequestOptions('PUT', setDeceasedRequest, options?.headers)
   }
 );}
 
@@ -696,26 +580,10 @@ export const getSetContactProfilesUrl = (id: string,) => {
 export const setContactProfiles = async (id: string,
     setContactProfilesRequest: SetContactProfilesRequest, options?: Parameters<typeof apiRequest>[1]): Promise<ContactDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<ContactDto>(getSetContactProfilesUrl(id),
+  return apiRequest<ContactDto>(getSetContactProfilesUrl(id),
   {
     ...options,
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(setContactProfilesRequest)
+    ...jsonRequestOptions('PUT', setContactProfilesRequest, options?.headers)
   }
 );}
 
@@ -734,26 +602,10 @@ export const getSetEmergencyContactsUrl = (id: string,) => {
 export const setEmergencyContacts = async (id: string,
     setEmergencyContactsRequest: SetEmergencyContactsRequest, options?: Parameters<typeof apiRequest>[1]): Promise<ContactDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<ContactDto>(getSetEmergencyContactsUrl(id),
+  return apiRequest<ContactDto>(getSetEmergencyContactsUrl(id),
   {
     ...options,
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(setEmergencyContactsRequest)
+    ...jsonRequestOptions('PUT', setEmergencyContactsRequest, options?.headers)
   }
 );}
 
@@ -772,26 +624,10 @@ export const getSetContactChannelsUrl = (id: string,) => {
 export const setContactChannels = async (id: string,
     setContactChannelsRequest: SetContactChannelsRequest, options?: Parameters<typeof apiRequest>[1]): Promise<ContactDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<ContactDto>(getSetContactChannelsUrl(id),
+  return apiRequest<ContactDto>(getSetContactChannelsUrl(id),
   {
     ...options,
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(setContactChannelsRequest)
+    ...jsonRequestOptions('PUT', setContactChannelsRequest, options?.headers)
   }
 );}
 
@@ -810,26 +646,10 @@ export const getSetContactTagsUrl = (id: string,) => {
 export const setContactTags = async (id: string,
     setContactTagsRequest: SetContactTagsRequest, options?: Parameters<typeof apiRequest>[1]): Promise<ContactDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<ContactDto>(getSetContactTagsUrl(id),
+  return apiRequest<ContactDto>(getSetContactTagsUrl(id),
   {
     ...options,
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(setContactTagsRequest)
+    ...jsonRequestOptions('PUT', setContactTagsRequest, options?.headers)
   }
 );}
 
@@ -880,26 +700,10 @@ export const getAddContactRelationUrl = (id: string,) => {
 export const addContactRelation = async (id: string,
     addContactRelationRequest: AddContactRelationRequest, options?: Parameters<typeof apiRequest>[1]): Promise<ContactRelationEntryDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<ContactRelationEntryDto>(getAddContactRelationUrl(id),
+  return apiRequest<ContactRelationEntryDto>(getAddContactRelationUrl(id),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(addContactRelationRequest)
+    ...jsonRequestOptions('POST', addContactRelationRequest, options?.headers)
   }
 );}
 
@@ -954,26 +758,10 @@ export const endContactRelation = async (id: string,
     toContactId: string,
     endContactRelationRequest: EndContactRelationRequest, options?: Parameters<typeof apiRequest>[1]): Promise<ContactRelationEntryDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<ContactRelationEntryDto>(getEndContactRelationUrl(id,toContactId),
+  return apiRequest<ContactRelationEntryDto>(getEndContactRelationUrl(id,toContactId),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(endContactRelationRequest)
+    ...jsonRequestOptions('POST', endContactRelationRequest, options?.headers)
   }
 );}
 
@@ -1205,26 +993,10 @@ export const getAddResidencyUrl = (id: string,) => {
 export const addResidency = async (id: string,
     residencyRequest: ResidencyRequest, options?: Parameters<typeof apiRequest>[1]): Promise<ResidencyDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<ResidencyDto>(getAddResidencyUrl(id),
+  return apiRequest<ResidencyDto>(getAddResidencyUrl(id),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(residencyRequest)
+    ...jsonRequestOptions('POST', residencyRequest, options?.headers)
   }
 );}
 
@@ -1243,26 +1015,10 @@ export const getReviseResidencyUrl = (id: string,) => {
 export const reviseResidency = async (id: string,
     residencyRequest: ResidencyRequest, options?: Parameters<typeof apiRequest>[1]): Promise<ResidencyDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<ResidencyDto>(getReviseResidencyUrl(id),
+  return apiRequest<ResidencyDto>(getReviseResidencyUrl(id),
   {
     ...options,
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(residencyRequest)
+    ...jsonRequestOptions('PUT', residencyRequest, options?.headers)
   }
 );}
 
@@ -1304,26 +1060,10 @@ export const getMoveOutOfResidencyUrl = (id: string,) => {
 export const moveOutOfResidency = async (id: string,
     moveOutRequest: MoveOutRequest, options?: Parameters<typeof apiRequest>[1]): Promise<ResidencyDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<ResidencyDto>(getMoveOutOfResidencyUrl(id),
+  return apiRequest<ResidencyDto>(getMoveOutOfResidencyUrl(id),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(moveOutRequest)
+    ...jsonRequestOptions('POST', moveOutRequest, options?.headers)
   }
 );}
 
@@ -1364,26 +1104,10 @@ export const getRecordMoveUrl = () => {
  */
 export const recordMove = async (moveRequest: MoveRequest, options?: Parameters<typeof apiRequest>[1]): Promise<ResidencyDto[]> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<ResidencyDto[]>(getRecordMoveUrl(),
+  return apiRequest<ResidencyDto[]>(getRecordMoveUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(moveRequest)
+    ...jsonRequestOptions('POST', moveRequest, options?.headers)
   }
 );}
 
@@ -1427,26 +1151,10 @@ export const setEntryCode = async (placeId: string,
     codeId: string,
     setEntryCodeRequest: SetEntryCodeRequest, options?: Parameters<typeof apiRequest>[1]): Promise<PlaceEntryDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<PlaceEntryDto>(getSetEntryCodeUrl(placeId,codeId),
+  return apiRequest<PlaceEntryDto>(getSetEntryCodeUrl(placeId,codeId),
   {
     ...options,
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(setEntryCodeRequest)
+    ...jsonRequestOptions('PUT', setEntryCodeRequest, options?.headers)
   }
 );}
 

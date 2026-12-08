@@ -1,4 +1,4 @@
-import { Link, Outlet, useMatch, useSearchParams } from 'react-router-dom';
+import { Link, Outlet, useMatch, useSearchParams } from 'react-router';
 import Button from '@mui/material/Button';
 import { ContactsTree } from '../components/contacts/ContactsTree';
 import { ContactList } from '../components/contacts/ContactList';

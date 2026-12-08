@@ -1,4 +1,4 @@
-import { Navigate, useParams } from 'react-router-dom';
+import { Navigate, useParams } from 'react-router';
 
 /** `/items/:itemId` is the shareable link (and the app's App Link); the drawer itself rides `?item=`. */
 export function ItemLinkRedirect() {
