@@ -80,9 +80,7 @@
   },
   "devDependencies": {
     "@danbro96/lupira-config-eslint": "0.4.1",
-    "@types/react": "19.3.3",
-    "eslint-plugin-react-hooks": "^7.1.1",
-    "orval": "^8.23.0"
+    "@types/react": "19.3.3"
   },
   "expo": {
     "install": {
