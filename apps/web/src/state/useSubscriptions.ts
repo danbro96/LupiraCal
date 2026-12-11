@@ -1,7 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import {
-  getSearchItemsQueryKey,
   useCreateSubscription,
   useDeleteSubscription,
   useListSubscriptions,
@@ -9,6 +8,7 @@ import {
   useUpdateSubscription,
 } from '@lupira/cal-api/query/cal';
 import { isRefreshPending } from '@lupira/cal-domain/subscriptions';
+import { invalidateItemSearches } from './invalidateItemSearches';
 
 const PENDING_POLL_MS = 5_000;
 
@@ -26,7 +26,7 @@ export function useSubscriptions(calendarId: string) {
 
   useEffect(() => {
     if (!query.isSuccess) return;
-    if (seen.current !== null && seen.current !== synced) queryClient.invalidateQueries({ queryKey: getSearchItemsQueryKey() }).catch(reportError);
+    if (seen.current !== null && seen.current !== synced) invalidateItemSearches(queryClient).catch(reportError);
     seen.current = synced;
   }, [query.isSuccess, synced, queryClient]);
 

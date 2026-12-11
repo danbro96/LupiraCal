@@ -12,6 +12,7 @@ const service = resourceInvalidation();
 
 export default defineConfig(
   bffClients('../../openapi/LupiraCalBff.json', {
+    operations: { SearchItems: { query: { useInfinite: true, useInfiniteQueryParam: 'skip' } } },
     query: {
       mutationInvalidates: (context) => [
         ...service(context),

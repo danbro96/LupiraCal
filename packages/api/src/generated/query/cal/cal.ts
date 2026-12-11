@@ -6,6 +6,7 @@
  */
 import {
   matchQuery,
+  useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient
@@ -13,13 +14,17 @@ import {
 import type {
   DataTag,
   DefinedInitialDataOptions,
+  DefinedUseInfiniteQueryResult,
   DefinedUseQueryResult,
+  InfiniteData,
   MutationFunction,
   MutationFunctionContext,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseInfiniteQueryOptions,
+  UseInfiniteQueryResult,
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
@@ -173,7 +178,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof bootstrapMe>>, variables: BootstrapMeMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), getSearchItemsInfiniteQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -564,7 +569,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof createCalendar>>, variables: CreateCalendarMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), getSearchItemsInfiniteQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -642,7 +647,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof grantCalendarOwner>>, variables: GrantCalendarOwnerMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), getSearchItemsInfiniteQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -728,7 +733,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof revokeCalendarOwner>>, variables: RevokeCalendarOwnerMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), getSearchItemsInfiniteQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -906,7 +911,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof createSubscription>>, variables: CreateSubscriptionMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), getSearchItemsInfiniteQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -986,7 +991,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof updateSubscription>>, variables: UpdateSubscriptionMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), getSearchItemsInfiniteQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -1065,7 +1070,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof deleteSubscription>>, variables: DeleteSubscriptionMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), getSearchItemsInfiniteQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -1144,7 +1149,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof refreshSubscription>>, variables: RefreshSubscriptionMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), getSearchItemsInfiniteQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -1320,11 +1325,84 @@ export const searchItems = async (params?: SearchItemsParams, options?: Paramete
 
 
 
+export const getSearchItemsInfiniteQueryKey = (params?: SearchItemsParams,) => {
+    return [
+    'infinite', 'api','items', ...(params ? [params] : [])
+    ] as const;
+    }
+
 export const getSearchItemsQueryKey = (params?: SearchItemsParams,) => {
     return [
     'api','items', ...(params ? [params] : [])
     ] as const;
     }
+
+
+export const getSearchItemsInfiniteQueryOptions = <TData = InfiniteData<Awaited<ReturnType<typeof searchItems>>, SearchItemsParams['skip']>, TError = ProblemDetails>(params?: SearchItemsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof searchItems>>, TError, TData, QueryKey, SearchItemsParams['skip']>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSearchItemsInfiniteQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchItems>>, QueryKey, SearchItemsParams['skip']> = ({ signal, pageParam }) => searchItems({...params, 'skip': pageParam ?? params?.['skip']}, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseInfiniteQueryOptions<Awaited<ReturnType<typeof searchItems>>, TError, TData, QueryKey, SearchItemsParams['skip']> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SearchItemsInfiniteQueryResult = NonNullable<Awaited<ReturnType<typeof searchItems>>>
+export type SearchItemsInfiniteQueryError = ProblemDetails
+
+
+/** @summary Search calendar items (text + tag + parent + attendee contact + category/status filter; recurrence expanded in-window; from/to match occurrences overlapping the window). Text queries and parent/contact filters with no from/to match all-time; otherwise the window defaults to ±1 year. skip/take page over occurrences sorted by start (desc=true for newest first). Only items accepted into a calendar you can read. */
+export function useSearchItemsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof searchItems>>, SearchItemsParams['skip']>, TError = ProblemDetails>(
+ params: undefined |  SearchItemsParams, options: { query:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof searchItems>>, TError, TData, QueryKey, SearchItemsParams['skip']>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof searchItems>>,
+          TError,
+          Awaited<ReturnType<typeof searchItems>>, QueryKey
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Search calendar items (text + tag + parent + attendee contact + category/status filter; recurrence expanded in-window; from/to match occurrences overlapping the window). Text queries and parent/contact filters with no from/to match all-time; otherwise the window defaults to ±1 year. skip/take page over occurrences sorted by start (desc=true for newest first). Only items accepted into a calendar you can read. */
+export function useSearchItemsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof searchItems>>, SearchItemsParams['skip']>, TError = ProblemDetails>(
+ params?: SearchItemsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof searchItems>>, TError, TData, QueryKey, SearchItemsParams['skip']>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof searchItems>>,
+          TError,
+          Awaited<ReturnType<typeof searchItems>>, QueryKey
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Search calendar items (text + tag + parent + attendee contact + category/status filter; recurrence expanded in-window; from/to match occurrences overlapping the window). Text queries and parent/contact filters with no from/to match all-time; otherwise the window defaults to ±1 year. skip/take page over occurrences sorted by start (desc=true for newest first). Only items accepted into a calendar you can read. */
+export function useSearchItemsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof searchItems>>, SearchItemsParams['skip']>, TError = ProblemDetails>(
+ params?: SearchItemsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof searchItems>>, TError, TData, QueryKey, SearchItemsParams['skip']>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Search calendar items (text + tag + parent + attendee contact + category/status filter; recurrence expanded in-window; from/to match occurrences overlapping the window). Text queries and parent/contact filters with no from/to match all-time; otherwise the window defaults to ±1 year. skip/take page over occurrences sorted by start (desc=true for newest first). Only items accepted into a calendar you can read. */
+export function useSearchItemsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof searchItems>>, SearchItemsParams['skip']>, TError = ProblemDetails>(
+ params?: SearchItemsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof searchItems>>, TError, TData, QueryKey, SearchItemsParams['skip']>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSearchItemsInfiniteQueryOptions(params,options)
+
+  const query = useInfiniteQuery(queryOptions, queryClient) as  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
 
 
 export const getSearchItemsQueryOptions = <TData = Awaited<ReturnType<typeof searchItems>>, TError = ProblemDetails>(params?: SearchItemsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchItems>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
@@ -1444,7 +1522,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof createItem>>, variables: CreateItemMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), getSearchItemsInfiniteQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -1530,7 +1608,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof readItemDrafts>>, variables: ReadItemDraftsMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), getSearchItemsInfiniteQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -1711,7 +1789,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof updateItem>>, variables: UpdateItemMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), getSearchItemsInfiniteQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -1788,7 +1866,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof deleteItem>>, variables: DeleteItemMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), getSearchItemsInfiniteQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -1868,7 +1946,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof changeOccurrence>>, variables: ChangeOccurrenceMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), getSearchItemsInfiniteQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -1956,7 +2034,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof restoreOccurrence>>, variables: RestoreOccurrenceMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), getSearchItemsInfiniteQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -2036,7 +2114,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof changeFollowingOccurrences>>, variables: ChangeFollowingOccurrencesMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), getSearchItemsInfiniteQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -2123,7 +2201,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof mergeItemMetadata>>, variables: MergeItemMetadataMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), getSearchItemsInfiniteQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -2201,7 +2279,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof setItemPrompt>>, variables: SetItemPromptMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), getSearchItemsInfiniteQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -2287,7 +2365,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof clearItemPrompt>>, variables: ClearItemPromptMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), getSearchItemsInfiniteQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -2365,7 +2443,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof setItemAction>>, variables: SetItemActionMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), getSearchItemsInfiniteQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -2451,7 +2529,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof clearItemAction>>, variables: ClearItemActionMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), getSearchItemsInfiniteQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -2529,7 +2607,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof createItemRelation>>, variables: CreateItemRelationMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), getSearchItemsInfiniteQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -3031,7 +3109,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof acceptItemIntoCalendar>>, variables: AcceptItemIntoCalendarMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), getSearchItemsInfiniteQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -3119,7 +3197,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof fileItemToCalendar>>, variables: FileItemToCalendarMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), getSearchItemsInfiniteQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -3207,7 +3285,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof removeItemFromCalendar>>, variables: RemoveItemFromCalendarMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), getSearchItemsInfiniteQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -3293,7 +3371,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof inviteParticipant>>, variables: InviteParticipantMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), getSearchItemsInfiniteQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -3379,7 +3457,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof removeParticipantByContact>>, variables: RemoveParticipantByContactMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), getSearchItemsInfiniteQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -3467,7 +3545,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof respondToInvitation>>, variables: RespondToInvitationMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), getSearchItemsInfiniteQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -3555,7 +3633,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof confirmAttendance>>, variables: ConfirmAttendanceMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), getSearchItemsInfiniteQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -3643,7 +3721,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof leaveItem>>, variables: LeaveItemMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), getSearchItemsInfiniteQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -3731,7 +3809,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof setParticipantReminder>>, variables: SetParticipantReminderMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), getSearchItemsInfiniteQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -3810,7 +3888,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof removeParticipant>>, variables: RemoveParticipantMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), getSearchItemsInfiniteQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };

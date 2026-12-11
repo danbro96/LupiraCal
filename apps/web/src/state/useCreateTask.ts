@@ -2,9 +2,9 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { v7 as uuidv7 } from 'uuid';
 import { createItemRelation } from '@lupira/cal-api/fetch/cal';
 import { createListItem, listListItems } from '@lupira/cal-api/fetch/tasks';
-import { getSearchItemsQueryKey } from '@lupira/cal-api/query/cal';
 import { getListItemsQueryKey, getListListsQueryKey } from '@lupira/cal-api/query/tasks';
 import { newTaskBody, TASK_RELATION } from '@lupira/cal-domain/tasks';
+import { invalidateItemSearches } from './invalidateItemSearches';
 
 export type NewTask = { listId: string; title: string; dueDay: string | null; dueTime: string | null; eventId?: string };
 
@@ -21,7 +21,7 @@ export function useCreateTask() {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: getListListsQueryKey() }),
         queryClient.invalidateQueries({ queryKey: getListItemsQueryKey() }),
-        eventId && queryClient.invalidateQueries({ queryKey: getSearchItemsQueryKey() }),
+        eventId && invalidateItemSearches(queryClient),
       ]),
   });
 }

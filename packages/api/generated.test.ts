@@ -14,17 +14,20 @@ function walk(dir: string): string[] {
 const queryFiles = walk(join(root, 'query'));
 // A key is its path as split segments; path parameters read as `{}`.
 const keys = queryFiles.flatMap((f) =>
-  [...readFileSync(f, 'utf8').matchAll(/return \[\s*([\s\S]*?)\s*\] as const/g)].map(
-    (m) =>
-      '/' +
-      m[1]
-        .split('...')[0]
-        .split(',')
-        .map((t) => t.trim())
-        .filter(Boolean)
-        .map((t) => t.match(/^'(.*)'$/)?.[1] ?? '{}')
-        .join('/'),
-  ),
+  [...readFileSync(f, 'utf8').matchAll(/return \[\s*([\s\S]*?)\s*\] as const/g)]
+    // An infinite variant shares its path's key under a leading 'infinite'.
+    .filter((m) => !m[1].startsWith("'infinite'"))
+    .map(
+      (m) =>
+        '/' +
+        m[1]
+          .split('...')[0]
+          .split(',')
+          .map((t) => t.trim())
+          .filter(Boolean)
+          .map((t) => t.match(/^'(.*)'$/)?.[1] ?? '{}')
+          .join('/'),
+    ),
 );
 
 describe('generated client', () => {

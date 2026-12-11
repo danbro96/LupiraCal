@@ -1,6 +1,6 @@
-import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
+import { keepPreviousData } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
-import { getSearchItemsQueryKey, searchItems } from '@lupira/cal-api/query/cal';
+import { useSearchItemsInfinite } from '@lupira/cal-api/query/cal';
 import type { SearchItemsParams } from '@lupira/cal-api/models';
 import { RANGE_PRESETS, rangeToWindow, type RangePreset } from '@lupira/cal-domain/searchRange';
 
@@ -41,13 +41,13 @@ export function useItemSearch() {
     desc: window.desc,
   };
 
-  const query = useInfiniteQuery({
-    queryKey: [...getSearchItemsQueryKey(params), 'infinite'],
-    queryFn: ({ pageParam, signal }) => searchItems({ ...params, skip: pageParam, take: SEARCH_PAGE_SIZE }, { signal }),
-    initialPageParam: 0,
-    getNextPageParam: (last, all) =>
-      last.length === SEARCH_PAGE_SIZE ? all.reduce((n, p) => n + p.length, 0) : undefined,
-    placeholderData: keepPreviousData,
+  const query = useSearchItemsInfinite({ ...params, take: SEARCH_PAGE_SIZE }, {
+    query: {
+      initialPageParam: 0,
+      getNextPageParam: (last, all) =>
+        last.length === SEARCH_PAGE_SIZE ? all.reduce((n, p) => n + p.length, 0) : undefined,
+      placeholderData: keepPreviousData,
+    },
   });
 
   return {
