@@ -23,7 +23,7 @@ import type {
   ContactContextDto
 } from '../../models';
 
-import { apiRequest } from '../../../transport';
+import { apiRequest } from '@danbro96/lupira-http/transport';
 
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
@@ -70,7 +70,7 @@ export const getContactContext = async (id: string, options?: Parameters<typeof 
 
 export const getGetContactContextQueryKey = (id: string,) => {
     return [
-    `/api/contacts/${id}/context`
+    'api','contacts',id,'context'
     ] as const;
     }
 

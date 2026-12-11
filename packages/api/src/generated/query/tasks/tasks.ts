@@ -5,14 +5,17 @@
  * OpenAPI spec version: v1
  */
 import {
+  matchQuery,
   useMutation,
-  useQuery
+  useQuery,
+  useQueryClient
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
   MutationFunction,
+  MutationFunctionContext,
   QueryClient,
   QueryFunction,
   QueryKey,
@@ -37,7 +40,7 @@ import type {
   TasksSyncPageOfItemSyncChange
 } from '../../models';
 
-import { apiRequest } from '../../../transport';
+import { apiRequest } from '@danbro96/lupira-http/transport';
 
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
@@ -115,7 +118,7 @@ export const listLists = async (params?: ListListsParams, options?: Parameters<t
 
 export const getListListsQueryKey = (params?: ListListsParams,) => {
     return [
-    `/tasks-api/lists`, ...(params ? [params] : [])
+    'tasks-api','lists', ...(params ? [params] : [])
     ] as const;
     }
 
@@ -235,7 +238,7 @@ export const listItems = async (params?: ListItemsParams, options?: Parameters<t
 
 export const getListItemsQueryKey = (params?: ListItemsParams,) => {
     return [
-    `/tasks-api/items`, ...(params ? [params] : [])
+    'tasks-api','items', ...(params ? [params] : [])
     ] as const;
     }
 
@@ -358,7 +361,7 @@ export const listListItems = async (listId: string,
 export const getListListItemsQueryKey = (listId: string,
     params?: ListListItemsParams,) => {
     return [
-    `/tasks-api/lists/${listId}/items`, ...(params ? [params] : [])
+    'tasks-api','lists',listId,'items', ...(params ? [params] : [])
     ] as const;
     }
 
@@ -478,7 +481,7 @@ export const createListItem = async (listId: string,
 export const getCreateListItemMutationKey = () => ['createListItem'] as const;
 
 export const getCreateListItemMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createListItem>>, TError,CreateListItemMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createListItem>>, TError,CreateListItemMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createListItem>>, TError,CreateListItemMutationVariables, TContext> => {
 
 const mutationKey = getCreateListItemMutationKey();
@@ -497,12 +500,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  createListItem(listId,data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof createListItem>>, variables: CreateListItemMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getListListsQueryKey(), getListItemsQueryKey(), ['tasks-api','lists'], ['tasks-api','lists'], getSyncListsQueryKey(), getSyncItemsQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type CreateListItemMutationResult = NonNullable<Awaited<ReturnType<typeof createListItem>>>
     export type CreateListItemMutationBody = CreateItemRequest
@@ -514,14 +522,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
  * @summary Add an item (Editor+).
  */
 export const useCreateListItem = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createListItem>>, TError,CreateListItemMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createListItem>>, TError,CreateListItemMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createListItem>>,
         TError,
         CreateListItemMutationVariables,
         TContext
       > => {
-      return useMutation(getCreateListItemMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getCreateListItemMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getTasksGetItemUrl = (listId: string,
     itemId: string,) => {
@@ -554,7 +563,7 @@ export const tasksGetItem = async (listId: string,
 export const getTasksGetItemQueryKey = (listId: string,
     itemId: string,) => {
     return [
-    `/tasks-api/lists/${listId}/items/${itemId}`
+    'tasks-api','lists',listId,'items',itemId
     ] as const;
     }
 
@@ -667,7 +676,7 @@ export const syncLists = async (params?: SyncListsParams, options?: Parameters<t
 
 export const getSyncListsQueryKey = (params?: SyncListsParams,) => {
     return [
-    `/tasks-api/sync/lists`, ...(params ? [params] : [])
+    'tasks-api','sync','lists', ...(params ? [params] : [])
     ] as const;
     }
 
@@ -787,7 +796,7 @@ export const syncItems = async (params?: SyncItemsParams, options?: Parameters<t
 
 export const getSyncItemsQueryKey = (params?: SyncItemsParams,) => {
     return [
-    `/tasks-api/sync/items`, ...(params ? [params] : [])
+    'tasks-api','sync','items', ...(params ? [params] : [])
     ] as const;
     }
 

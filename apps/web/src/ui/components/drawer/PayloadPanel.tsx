@@ -29,7 +29,6 @@ import {
   type SetItemPromptRequest,
 } from '@lupira/cal-api/models';
 import { describeFire } from '@lupira/cal-domain/fire';
-import { useInvalidateItems } from '../../../state/useInvalidate';
 import { errText } from '../../errText';
 import { useSnackbar } from '@danbro96/lupira-web-mui/SnackbarHost';
 import { WrapRow } from '../WrapRow';
@@ -42,11 +41,10 @@ import { BoltIcon } from '@danbro96/lupira-web-mui/icons';
  */
 export function PayloadPanel({ item }: { item: CalendarItemDto }) {
   const [editing, setEditing] = useState<'prompt' | 'action' | null>(null);
-  const invalidate = useInvalidateItems();
   const showSnack = useSnackbar();
   const onError = (e: unknown) => showSnack(errText(e) ?? 'Request failed.');
-  const clearPrompt = useClearItemPrompt({ mutation: { onSuccess: invalidate, onError } });
-  const clearAction = useClearItemAction({ mutation: { onSuccess: invalidate, onError } });
+  const clearPrompt = useClearItemPrompt({ mutation: { onError } });
+  const clearAction = useClearItemAction({ mutation: { onError } });
 
   return (
     <DrawerSection title={<><BoltIcon fontSize="small" sx={{ verticalAlign: -5, mr: 0.5 }} />Payload</>}>
@@ -154,14 +152,10 @@ type PromptFormValues = {
 };
 
 function PromptForm({ item, onDone }: { item: CalendarItemDto; onDone: () => void }) {
-  const invalidate = useInvalidateItems();
   const showSnack = useSnackbar();
   const set = useSetItemPrompt({
     mutation: {
-      onSuccess: () => {
-        onDone();
-        return invalidate();
-      },
+      onSuccess: () => onDone(),
       onError: (e) => showSnack(errText(e) ?? 'Request failed.'),
     },
   });
@@ -303,14 +297,10 @@ type ActionFormValues = {
 };
 
 function ActionForm({ item, onDone }: { item: CalendarItemDto; onDone: () => void }) {
-  const invalidate = useInvalidateItems();
   const showSnack = useSnackbar();
   const set = useSetItemAction({
     mutation: {
-      onSuccess: () => {
-        onDone();
-        return invalidate();
-      },
+      onSuccess: () => onDone(),
       onError: (e) => showSnack(errText(e) ?? 'Request failed.'),
     },
   });

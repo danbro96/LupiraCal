@@ -21,9 +21,10 @@
   },
   "devDependencies": {
     "@tanstack/react-query": "^5.101.4",
-    "orval": "^8.23.0"
+    "@danbro96/lupira-config-orval": "0.1.0",
+    "orval": "8.52.0"
   },
   "dependencies": {
-    "@danbro96/lupira-http": "0.3.0"
+    "@danbro96/lupira-http": "0.3.1"
   }
 }

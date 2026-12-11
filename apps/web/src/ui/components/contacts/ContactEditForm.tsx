@@ -9,7 +9,9 @@ import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
 import CloseIcon from '@mui/icons-material/Close';
+import { useQueryClient } from '@tanstack/react-query';
 import {
+  getGetMeQueryKey,
   useClearContactDeceased,
   useMarkContactDeceased,
   useReviseContact,
@@ -23,6 +25,7 @@ import {
   useSetContactTags,
   useSetEmergencyContacts,
 } from '@lupira/cal-api/query/contact';
+import { getGetContactContextQueryKey } from '@lupira/cal-api/query/bff-contacts';
 import type {
   ContactDto,
   ContactReachChannel,
@@ -37,7 +40,6 @@ import { visibleTags, withPinPreserved } from '@lupira/cal-domain/contactTiers';
 import { residencySaveError, type ResidencyRowState } from '@lupira/cal-domain/addressDraft';
 import { residencyPeriodError, sortAddresses } from '@lupira/cal-domain/residencyOrder';
 import { fromStored, type PlaceSelection } from '@lupira/cal-domain/placeSelection';
-import { useInvalidateContacts } from '../../../state/useInvalidate';
 import { AddressForm } from '../places/AddressForm';
 import { errText } from '../../errText';
 import { useSnackbar } from '@danbro96/lupira-web-mui/SnackbarHost';
@@ -148,19 +150,19 @@ function ChipList({ label, values, onChange, placeholder, inputType = 'text' }: 
  *  wholesale-replace endpoints so entries can be removed; residencies are their own records, each added, revised or
  *  removed on its own. A single Save fans out only to what changed. */
 export function ContactEditForm({ contact, residencies, onDone }: { contact: ContactDto; residencies: ResidencyDto[]; onDone: () => void }) {
-  const invalidate = useInvalidateContacts();
+  const queryClient = useQueryClient();
   const showSnack = useSnackbar();
-  const revise = useReviseContact();
-  const setChannels = useSetContactChannels();
-  const setTags = useSetContactTags();
-  const addResidency = useAddResidency();
-  const reviseResidency = useReviseResidency();
-  const moveOutOfResidency = useMoveOutOfResidency();
-  const removeResidency = useRemoveResidency();
-  const setProfiles = useSetContactProfiles();
-  const setEmergency = useSetEmergencyContacts();
-  const markDeceased = useMarkContactDeceased();
-  const clearDeceased = useClearContactDeceased();
+  const revise = useReviseContact({ skipInvalidation: true });
+  const setChannels = useSetContactChannels({ skipInvalidation: true });
+  const setTags = useSetContactTags({ skipInvalidation: true });
+  const addResidency = useAddResidency({ skipInvalidation: true });
+  const reviseResidency = useReviseResidency({ skipInvalidation: true });
+  const moveOutOfResidency = useMoveOutOfResidency({ skipInvalidation: true });
+  const removeResidency = useRemoveResidency({ skipInvalidation: true });
+  const setProfiles = useSetContactProfiles({ skipInvalidation: true });
+  const setEmergency = useSetEmergencyContacts({ skipInvalidation: true });
+  const markDeceased = useMarkContactDeceased({ skipInvalidation: true });
+  const clearDeceased = useClearContactDeceased({ skipInvalidation: true });
   // Emergency contacts may live in any book you can read.
   const { data: readable } = useSearchContacts({});
 
@@ -269,7 +271,9 @@ export function ContactEditForm({ contact, residencies, onDone }: { contact: Con
         clearDeceased,
       });
       onDone();
-      return invalidate();
+      // One refresh for the whole save: each step above skips its own.
+      queryClient.invalidateQueries({ queryKey: getGetMeQueryKey().slice(0, 1) });
+      queryClient.invalidateQueries({ queryKey: getGetContactContextQueryKey(contact.id).slice(0, 2) });
     } catch (e) {
       showSnack(errText(e) ?? 'Save failed.');
     }

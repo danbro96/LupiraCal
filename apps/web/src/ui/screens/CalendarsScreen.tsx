@@ -22,7 +22,6 @@ import { deviceTimeZone } from '@lupira/cal-domain/zonedTime';
 import { KIND_COLORS } from '@danbro96/lupira-tokens-calendar/kinds';
 import { calendarLabel, useContainers } from '../../state/useContainers';
 import { addressBookLabel, useAddressBooks } from '../../state/useAddressBooks';
-import { useInvalidateAddressBooks, useInvalidateContainers } from '../../state/useInvalidate';
 import { calendarColor } from '../theme/kinds';
 import { KindIcon } from '../components/KindIcon';
 import { errText } from '../errText';
@@ -182,12 +181,10 @@ function BookRow({ b }: { b: AddressBookDto }) {
 /** Grant/revoke by email. The API has no owner-list endpoint, so this is action-only. Calendars
  *  share via cal-api owners, address books via contact-api owners. */
 function SharePanel({ kind, id }: { kind: 'calendar' | 'book'; id: string }) {
-  const invalidateContainers = useInvalidateContainers();
-  const invalidateBooks = useInvalidateAddressBooks();
   const showSnack = useSnackbar();
   const onError = (e: unknown) => showSnack(errText(e) ?? 'Request failed.');
-  const calOpts = { mutation: { onSuccess: invalidateContainers, onError } };
-  const bookOpts = { mutation: { onSuccess: invalidateBooks, onError } };
+  const calOpts = { mutation: { onError } };
+  const bookOpts = { mutation: { onError } };
   const grantCal = useGrantCalendarOwner(calOpts);
   const revokeCal = useRevokeCalendarOwner(calOpts);
   const grantBook = useGrantAddressBookOwner(bookOpts);
@@ -236,12 +233,10 @@ function SharePanel({ kind, id }: { kind: 'calendar' | 'book'; id: string }) {
 }
 
 function NewContainerForm({ onDone }: { onDone: () => void }) {
-  const invalidateContainers = useInvalidateContainers();
-  const invalidateBooks = useInvalidateAddressBooks();
   const showSnack = useSnackbar();
   const onError = (e: unknown) => showSnack(errText(e) ?? 'Request failed.');
-  const createCal = useCreateCalendar({ mutation: { onSuccess: () => { onDone(); return invalidateContainers(); }, onError } });
-  const createBook = useCreateAddressBook({ mutation: { onSuccess: () => { onDone(); return invalidateBooks(); }, onError } });
+  const createCal = useCreateCalendar({ mutation: { onSuccess: () => onDone(), onError } });
+  const createBook = useCreateAddressBook({ mutation: { onSuccess: () => onDone(), onError } });
   const [form, setForm] = useState({
     type: 'calendar',
     slug: '',

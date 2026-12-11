@@ -15,7 +15,6 @@ import {
 import type { CalendarItemDto } from '@lupira/cal-api/models';
 import { canWriteCalendar } from '@lupira/cal-domain/calendars';
 import { calendarLabel, useContainers } from '../../../state/useContainers';
-import { useInvalidateItems } from '../../../state/useInvalidate';
 import { calendarColor } from '../../theme/kinds';
 import { WrapRow } from '../WrapRow';
 import { DrawerSection } from '../DrawerSection';
@@ -23,10 +22,9 @@ import { DrawerSection } from '../DrawerSection';
 /** The item's calendar memberships (Proposed/Accepted) + curation actions and file-to-calendar. */
 export function CalendarsPanel({ item }: { item: CalendarItemDto }) {
   const { calendars } = useContainers();
-  const invalidate = useInvalidateItems();
-  const accept = useAcceptItemIntoCalendar({ mutation: { onSuccess: invalidate } });
-  const remove = useRemoveItemFromCalendar({ mutation: { onSuccess: invalidate } });
-  const file = useFileItemToCalendar({ mutation: { onSuccess: invalidate } });
+  const accept = useAcceptItemIntoCalendar();
+  const remove = useRemoveItemFromCalendar();
+  const file = useFileItemToCalendar();
   const [target, setTarget] = useState('');
 
   const memberships = item.calendars.filter((m) => m.status !== 'Removed');

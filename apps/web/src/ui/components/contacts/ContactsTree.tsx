@@ -24,7 +24,6 @@ import {
 } from '@lupira/cal-api/query/contact';
 import type { AddressBookDto } from '@lupira/cal-api/models';
 import { addressBookLabel, useAddressBooks } from '../../../state/useAddressBooks';
-import { useInvalidateAddressBooks, useInvalidateContacts } from '../../../state/useInvalidate';
 import { AddressBookManage } from './AddressBookManage';
 import { WrapRow } from '../WrapRow';
 import { SidePane } from './panes';
@@ -184,8 +183,7 @@ function BookNode({
 }
 
 function NewGroupForm({ addressBookId, onDone }: { addressBookId: string; onDone: () => void }) {
-  const invalidate = useInvalidateContacts();
-  const create = useCreateContactGroup({ mutation: { onSuccess: () => { onDone(); return invalidate(); } } });
+  const create = useCreateContactGroup({ mutation: { onSuccess: () => onDone() } });
   const [name, setName] = useState('');
   const [kind, setKind] = useState('group');
 
@@ -216,8 +214,7 @@ function NewGroupForm({ addressBookId, onDone }: { addressBookId: string; onDone
 }
 
 function NewBookForm({ onDone }: { onDone: () => void }) {
-  const invalidate = useInvalidateAddressBooks();
-  const create = useCreateAddressBook({ mutation: { onSuccess: () => { onDone(); return invalidate(); } } });
+  const create = useCreateAddressBook({ mutation: { onSuccess: () => onDone() } });
   const [slug, setSlug] = useState('');
   const [displayName, setDisplayName] = useState('');
 

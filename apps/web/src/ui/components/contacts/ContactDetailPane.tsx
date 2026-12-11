@@ -31,7 +31,6 @@ import { sortAddresses } from '@lupira/cal-domain/residencyOrder';
 import { addressMeta, splitAddresses } from '@danbro96/lupira-domain-contacts/residents';
 import { fmtDate } from '@danbro96/lupira-domain-core/time';
 import { addressBookLabel, useAddressBooks } from '../../../state/useAddressBooks';
-import { useInvalidateContacts } from '../../../state/useInvalidate';
 import { useMyContactLink } from '../../../state/useMe';
 import { CompletenessBadge } from '../drawer/CompletenessBadge';
 import { errText } from '../../errText';
@@ -64,14 +63,13 @@ export function ContactDetailPane() {
   // One BFF call, fired alongside the contact rather than after it: it resolves the address book id
   // server-side, so the groups and the emergency-contact names don't wait a round trip.
   const { data: context } = useGetContactContext(contactId ?? '', { query: { enabled: !!contactId } });
-  const invalidate = useInvalidateContacts();
   const showSnack = useSnackbar();
   const onError = (e: unknown) => showSnack(errText(e) ?? 'Request failed.');
-  const addMember = useAddContactGroupMember({ mutation: { onSuccess: invalidate, onError } });
-  const removeMember = useRemoveContactGroupMember({ mutation: { onSuccess: invalidate, onError } });
-  const del = useDeleteContact({ mutation: { onSuccess: () => Promise.all([invalidate(), navigate('/contacts')]), onError } });
+  const addMember = useAddContactGroupMember({ mutation: { onError } });
+  const removeMember = useRemoveContactGroupMember({ mutation: { onError } });
+  const del = useDeleteContact({ mutation: { onSuccess: () => navigate('/contacts'), onError } });
   const [relinking, setRelinking] = useState(false);
-  const setMe = useSetMyContact({ mutation: { onSuccess: () => { setRelinking(false); return invalidate(); }, onError } });
+  const setMe = useSetMyContact({ mutation: { onSuccess: () => setRelinking(false), onError } });
   const { addressBooks } = useAddressBooks();
   const myContactId = useMyContactLink();
   // The server refuses to delete anyone's own contact; yours is the one this page can know.
@@ -79,10 +77,7 @@ export function ContactDetailPane() {
   const { data: linked } = useGetContact(myContactId ?? '', { query: { enabled: relinking && !!myContactId } });
   const move = useMoveContact({
     mutation: {
-      onSuccess: (moved) => Promise.all([
-        invalidate(),
-        navigate({ pathname: `/contacts/${moved.id}`, search: `?book=${moved.addressBookId}` }),
-      ]),
+      onSuccess: (moved) => navigate({ pathname: `/contacts/${moved.id}`, search: `?book=${moved.addressBookId}` }),
       onError,
     },
   });

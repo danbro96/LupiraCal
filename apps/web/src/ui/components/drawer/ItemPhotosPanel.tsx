@@ -1,10 +1,8 @@
 import { useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import { useCreateItemRelation } from '@lupira/cal-api/query/cal';
-import { getListRelationEdgesQueryKey } from '@lupira/cal-api/query/cal';
 import type { PhotoListItemDto } from '@lupira/cal-api/models';
 import type { PhotoWindowSource } from '@danbro96/lupira-domain-photos/photoWindow';
 import { PHOTO_TEXT, seeAllLinked, PHOTO_LINK } from '@danbro96/lupira-domain-photos/photoLinks';
@@ -21,19 +19,13 @@ export function ItemPhotosPanel({ itemId, item }: { itemId: string; item: PhotoW
   const linked = useEventPhotos(itemId);
   const [suggesting, setSuggesting] = useState(false);
   const { items: suggestions, isLoading, hasWindow } = useSuggestedPhotos(item, linked.map((p) => p.id), suggesting);
-  const queryClient = useQueryClient();
   const showSnack = useSnackbar();
   const create = useCreateItemRelation();
 
   const onAdd = (photoId: string) =>
     create.mutate(
       { id: itemId, data: { ...PHOTO_LINK, toRef: photoId } },
-      {
-        onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: getListRelationEdgesQueryKey({ toKind: PHOTO_LINK.toKind }) });
-        },
-        onError: (e) => showSnack(e instanceof Error ? e.message : 'Could not link the photo'),
-      },
+      { onError: (e) => showSnack(e instanceof Error ? e.message : 'Could not link the photo') },
     );
 
   if (!hasWindow && linked.length === 0) return null;

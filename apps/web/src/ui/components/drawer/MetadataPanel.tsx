@@ -7,7 +7,6 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { useMergeItemMetadata } from '@lupira/cal-api/query/cal';
 import type { JsonObject } from '@lupira/cal-api/models';
-import { useInvalidateItems } from '../../../state/useInvalidate';
 import { DrawerSection } from '../DrawerSection';
 
 // React Compiler can't compile value blocks inside try/catch, so parsing stays out of the component.
@@ -26,13 +25,9 @@ export function MetadataPanel({ itemId, metadata }: { itemId: string; metadata: 
   const [open, setOpen] = useState(false);
   const [patch, setPatch] = useState('');
   const [jsonError, setJsonError] = useState<string | null>(null);
-  const invalidate = useInvalidateItems();
   const merge = useMergeItemMetadata({
     mutation: {
-      onSuccess: () => {
-        setPatch('');
-        return invalidate();
-      },
+      onSuccess: () => setPatch(''),
     },
   });
 

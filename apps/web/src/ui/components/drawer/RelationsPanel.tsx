@@ -5,15 +5,13 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
 import { useCreateItemRelation, useListItemRelations } from '@lupira/cal-api/query/cal';
-import { useInvalidateItems } from '../../../state/useInvalidate';
 import { WrapRow } from '../WrapRow';
 import { DrawerSection } from '../DrawerSection';
 
 /** Opaque cross-API edges (e.g. → a LupiraTasks item). Kind/ref/type are free-form by design. */
 export function RelationsPanel({ itemId }: { itemId: string }) {
   const { data: relations } = useListItemRelations(itemId);
-  const invalidate = useInvalidateItems();
-  const create = useCreateItemRelation({ mutation: { onSuccess: invalidate } });
+  const create = useCreateItemRelation();
   const [form, setForm] = useState({ toKind: '', toRef: '', relationType: '' });
 
   return (

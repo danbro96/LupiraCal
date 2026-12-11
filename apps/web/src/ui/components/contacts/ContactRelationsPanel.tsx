@@ -25,7 +25,6 @@ import type { ContactDto, ContactRelationEntryDto, ContactRelationKind } from '@
 import { groupRelationEntries, RELATION_KINDS } from '@lupira/cal-domain/contactRelations';
 import { matchesTerms, searchTerms } from '@danbro96/lupira-domain-core/textSearch';
 import type { RelationCategory, RelationKind } from '@lupira/cal-domain/contactRelations';
-import { useInvalidateContacts } from '../../../state/useInvalidate';
 import { errText } from '../../errText';
 import { useSnackbar } from '@danbro96/lupira-web-mui/SnackbarHost';
 import { ContactRelationGraph } from './ContactRelationGraph';
@@ -46,16 +45,15 @@ const OPEN_THRESHOLD = 8;
  *  read-only. */
 export function ContactRelationsPanel({ contact }: { contact: ContactDto }) {
   const location = useLocation();
-  const invalidate = useInvalidateContacts();
   const [showExtended, setShowExtended] = useState(false);
   const { data: relations } = useListContactRelations(contact.id, { includeInferred: showExtended });
   // Relations may point into any book you can read.
   const { data: candidates } = useSearchContacts({});
   const showSnack = useSnackbar();
   const onError = (e: unknown) => showSnack(errText(e) ?? 'Request failed.');
-  const add = useAddContactRelation({ mutation: { onSuccess: invalidate, onError } });
-  const end = useEndContactRelation({ mutation: { onSuccess: invalidate, onError } });
-  const remove = useRemoveContactRelation({ mutation: { onSuccess: invalidate, onError } });
+  const add = useAddContactRelation({ mutation: { onError } });
+  const end = useEndContactRelation({ mutation: { onError } });
+  const remove = useRemoveContactRelation({ mutation: { onError } });
 
   const [activeCats, setActiveCats] = useState<ReadonlySet<RelationCategory>>(new Set());
   const [query, setQuery] = useState('');

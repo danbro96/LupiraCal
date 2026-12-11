@@ -16,7 +16,6 @@ import {
   useUpdateAddressBook,
 } from '@lupira/cal-api/query/contact';
 import type { AddressBookDto } from '@lupira/cal-api/models';
-import { useInvalidateAddressBooks } from '../../../state/useInvalidate';
 import { errText } from '../../errText';
 import { useSnackbar } from '@danbro96/lupira-web-mui/SnackbarHost';
 
@@ -29,13 +28,12 @@ const ACCESS_OPTIONS = [
 /** Owner-only management for one address book: rename, share (grant/revoke co-owners), delete.
  *  Delete is refused server-side for the personal book or a non-empty book — the 409 surfaces as a snackbar. */
 export function AddressBookManage({ book, onDeleted }: { book: AddressBookDto; onDeleted: () => void }) {
-  const invalidate = useInvalidateAddressBooks();
   const showSnack = useSnackbar();
   const onError = (e: unknown) => showSnack(errText(e) ?? 'Request failed.');
-  const update = useUpdateAddressBook({ mutation: { onSuccess: invalidate, onError } });
-  const del = useDeleteAddressBook({ mutation: { onSuccess: () => { onDeleted(); return invalidate(); }, onError } });
-  const grant = useGrantAddressBookOwner({ mutation: { onSuccess: invalidate, onError } });
-  const revoke = useRevokeAddressBookOwner({ mutation: { onSuccess: invalidate, onError } });
+  const update = useUpdateAddressBook({ mutation: { onError } });
+  const del = useDeleteAddressBook({ mutation: { onSuccess: () => onDeleted(), onError } });
+  const grant = useGrantAddressBookOwner({ mutation: { onError } });
+  const revoke = useRevokeAddressBookOwner({ mutation: { onError } });
   const { data: owners } = useListAddressBookOwners(book.id);
 
   const [displayName, setDisplayName] = useState(book.displayName ?? '');

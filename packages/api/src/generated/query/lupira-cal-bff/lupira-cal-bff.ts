@@ -23,7 +23,7 @@ import type {
   UserInfo
 } from '../../models';
 
-import { apiRequest } from '../../../transport';
+import { apiRequest } from '@danbro96/lupira-http/transport';
 
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
@@ -70,7 +70,7 @@ export const getSession = async ( options?: Parameters<typeof apiRequest>[1]): P
 
 export const getGetSessionQueryKey = () => {
     return [
-    `/auth/user`
+    'auth','user'
     ] as const;
     }
 

@@ -13,7 +13,6 @@ import { ContactAddressType, type ContactDto } from '@lupira/cal-api/models';
 import { parseFuzzyInput } from '@danbro96/lupira-domain-contacts/fuzzyDate';
 import { addressTypeLabel, withResidency, type ContactAddressRow } from '@danbro96/lupira-domain-contacts/residents';
 import type { PlaceSelection } from '@lupira/cal-domain/placeSelection';
-import { useInvalidateContacts } from '../../../state/useInvalidate';
 import { errText } from '../../errText';
 import { AddressForm } from '../places/AddressForm';
 import { useSnackbar } from '@danbro96/lupira-web-mui/SnackbarHost';
@@ -30,9 +29,8 @@ export function MoveDialog({ contact, rows, onClose }: { contact: ContactDto; ro
   const [toPlace, setToPlace] = useState<PlaceSelection | null>(null);
   const [type, setType] = useState<ContactAddressType>(ContactAddressType.Home);
   const [when, setWhen] = useState('');
-  const invalidate = useInvalidateContacts();
   const showSnack = useSnackbar();
-  const move = useRecordMove({ mutation: { onSuccess: () => { onClose(); return invalidate(); }, onError: (e) => showSnack(errText(e) ?? 'Move failed.') } });
+  const move = useRecordMove({ mutation: { onSuccess: () => onClose(), onError: (e) => showSnack(errText(e) ?? 'Move failed.') } });
 
   const movedIn = when.trim() ? parseFuzzyInput(when) : null;
   const nameOf = (id: string) => contacts?.find((c) => c.id === id)?.displayName ?? id.slice(0, 8);

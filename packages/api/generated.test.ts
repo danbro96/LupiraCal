@@ -12,14 +12,29 @@ function walk(dir: string): string[] {
 }
 
 const queryFiles = walk(join(root, 'query'));
+// A key is its path as split segments; path parameters read as `{}`.
 const keys = queryFiles.flatMap((f) =>
-  [...readFileSync(f, 'utf8').matchAll(/^\s+`(\/[^`]*)`/gm)].map((m) => m[1]),
+  [...readFileSync(f, 'utf8').matchAll(/return \[\s*([\s\S]*?)\s*\] as const/g)].map(
+    (m) =>
+      '/' +
+      m[1]
+        .split('...')[0]
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean)
+        .map((t) => t.match(/^'(.*)'$/)?.[1] ?? '{}')
+        .join('/'),
+  ),
 );
 
 describe('generated client', () => {
   // The reason the merge exists. Before it, orval derived keys from the path alone, so /pingz was
   // one key across four clients and /items across two — managed by prose in CLAUDE.md and
   // hand-prefixed keys at the call sites. Prefixed paths make them distinct by construction.
+  it('has keys to check', () => {
+    expect(keys.length).toBeGreaterThan(50);
+  });
+
   it('has no duplicate react-query keys', () => {
     const dupes = keys.filter((k, i) => keys.indexOf(k) !== i);
     expect([...new Set(dupes)]).toEqual([]);

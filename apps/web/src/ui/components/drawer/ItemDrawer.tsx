@@ -45,7 +45,6 @@ import { isItemCategory } from '@lupira/cal-domain/itemCategory';
 import { fromStored } from '@lupira/cal-domain/placeSelection';
 import { isItemColor } from '@lupira/cal-tokens/itemColors';
 import { useContainers } from '../../../state/useContainers';
-import { useInvalidateItems } from '../../../state/useInvalidate';
 import { calendarColor } from '../../theme/kinds';
 import { CategorySelect } from '../CategorySelect';
 import { ColorDot } from '../ColorDot';
@@ -126,21 +125,17 @@ function DrawerBody({
 }) {
   const [, setSearchParams] = useSearchParams();
   const { calendars } = useContainers();
-  const invalidate = useInvalidateItems();
   const showSnack = useSnackbar();
   const onError = (e: unknown) => showSnack(errText(e) ?? 'Request failed.');
   const closing = {
-    onSuccess: () => {
-      onClose();
-      return invalidate();
-    },
+    onSuccess: () => onClose(),
     onError,
   };
-  const update = useUpdateItem({ mutation: { onSuccess: invalidate, onError } });
+  const update = useUpdateItem({ mutation: { onError } });
   const del = useDeleteItem({ mutation: closing });
-  const change = useChangeOccurrence({ mutation: { onSuccess: invalidate, onError } });
+  const change = useChangeOccurrence({ mutation: { onError } });
   const exclude = useChangeOccurrence({ mutation: closing });
-  const restore = useRestoreOccurrence({ mutation: { onSuccess: invalidate, onError } });
+  const restore = useRestoreOccurrence({ mutation: { onError } });
   const deleteFollowing = useChangeFollowingOccurrences({ mutation: closing });
   const openContinuation = ({ following }: SeriesSplitDto) => {
     const first = following?.isAllDay ? following.startDate && allDayKey(following.startDate) : following?.startsAt && occurrenceKey(following.startsAt);
@@ -157,10 +152,7 @@ function DrawerBody({
   };
   const split = useChangeFollowingOccurrences({
     mutation: {
-      onSuccess: (result) => {
-        openContinuation(result);
-        return invalidate();
-      },
+      onSuccess: (result) => openContinuation(result),
       onError,
     },
   });

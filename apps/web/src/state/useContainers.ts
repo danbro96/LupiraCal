@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
-import { getListContainersQueryKey, useBootstrapMe, useListContainers } from '@lupira/cal-api/query/cal';
+import { useBootstrapMe, useListContainers } from '@lupira/cal-api/query/cal';
 import { needsCalendarBootstrap } from '@lupira/cal-domain/bootstrap';
 
 export function useContainers() {
@@ -13,13 +12,8 @@ export function useContainers() {
 
 /** First-login seeding: once containers load without the standard set, run /me/bootstrap (idempotent) once. */
 export function useEnsureBootstrap() {
-  const queryClient = useQueryClient();
   const { isSuccess, calendars } = useContainers();
-  const bootstrap = useBootstrapMe({
-    mutation: {
-      onSuccess: () => queryClient.invalidateQueries({ queryKey: getListContainersQueryKey() }),
-    },
-  });
+  const bootstrap = useBootstrapMe();
   const started = useRef(false);
   const { mutate } = bootstrap;
 

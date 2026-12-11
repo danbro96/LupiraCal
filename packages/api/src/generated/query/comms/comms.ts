@@ -29,7 +29,7 @@ import type {
   TopicSummaryDto
 } from '../../models';
 
-import { apiRequest } from '../../../transport';
+import { apiRequest } from '@danbro96/lupira-http/transport';
 
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
@@ -86,7 +86,7 @@ export const search = async (params?: SearchParams, options?: Parameters<typeof 
 
 export const getSearchQueryKey = (params?: SearchParams,) => {
     return [
-    `/comms-api/search`, ...(params ? [params] : [])
+    'comms-api','search', ...(params ? [params] : [])
     ] as const;
     }
 
@@ -201,7 +201,7 @@ export const listTopics = async (params?: ListTopicsParams, options?: Parameters
 
 export const getListTopicsQueryKey = (params?: ListTopicsParams,) => {
     return [
-    `/comms-api/topics`, ...(params ? [params] : [])
+    'comms-api','topics', ...(params ? [params] : [])
     ] as const;
     }
 
@@ -311,7 +311,7 @@ export const getTopic = async (id: string,
 export const getGetTopicQueryKey = (id: string,
     params?: GetTopicParams,) => {
     return [
-    `/comms-api/topics/${id}`, ...(params ? [params] : [])
+    'comms-api','topics',id, ...(params ? [params] : [])
     ] as const;
     }
 

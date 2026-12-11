@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@danbro96/lupira-domain-contacts": "0.2.0",
-    "@danbro96/lupira-domain-core": "0.1.0",
+    "@danbro96/lupira-domain-core": "0.1.1",
     "@danbro96/lupira-domain-events": "0.1.0",
     "@danbro96/lupira-domain-links": "0.3.0",
     "@danbro96/lupira-domain-maps": "0.2.0",
@@ -27,7 +27,7 @@
     "@danbro96/lupira-expo-paper": "0.9.0",
     "@danbro96/lupira-expo-query": "0.1.4",
     "@danbro96/lupira-expo-sqlite": "0.4.1",
-    "@danbro96/lupira-http": "0.3.0",
+    "@danbro96/lupira-http": "0.3.1",
     "@danbro96/lupira-sync-core": "0.2.0",
     "@danbro96/lupira-sync-engine": "0.3.0",
     "@danbro96/lupira-tokens-calendar": "0.2.0",
@@ -79,7 +79,7 @@
     "zustand": "^5.0.14"
   },
   "devDependencies": {
-    "@danbro96/lupira-config-eslint": "0.4.1",
+    "@danbro96/lupira-config-eslint": "0.5.0",
     "@types/react": "19.3.3"
   },
   "expo": {

@@ -1,5 +1,7 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import {
+  getSearchItemsQueryKey,
   useCreateSubscription,
   useDeleteSubscription,
   useListSubscriptions,
@@ -7,13 +9,12 @@ import {
   useUpdateSubscription,
 } from '@lupira/cal-api/query/cal';
 import { isRefreshPending } from '@lupira/cal-domain/subscriptions';
-import { useInvalidateItems, useInvalidateSubscriptions } from './useInvalidate';
 
 const PENDING_POLL_MS = 5_000;
 
 /** A calendar's subscriptions, polled while a fetch is due; a newly synced feed refreshes the grids. */
 export function useSubscriptions(calendarId: string) {
-  const invalidateItems = useInvalidateItems();
+  const queryClient = useQueryClient();
   const query = useListSubscriptions(calendarId, {
     query: {
       refetchInterval: (q) => ((q.state.data ?? []).some((s) => isRefreshPending(s, new Date())) ? PENDING_POLL_MS : false),
@@ -25,16 +26,15 @@ export function useSubscriptions(calendarId: string) {
 
   useEffect(() => {
     if (!query.isSuccess) return;
-    if (seen.current !== null && seen.current !== synced) invalidateItems().catch(reportError);
+    if (seen.current !== null && seen.current !== synced) queryClient.invalidateQueries({ queryKey: getSearchItemsQueryKey() }).catch(reportError);
     seen.current = synced;
-  }, [query.isSuccess, synced, invalidateItems]);
+  }, [query.isSuccess, synced, queryClient]);
 
   return { ...query, subscriptions };
 }
 
 export function useSubscriptionMutations(onError: (e: unknown) => void) {
-  const invalidate = useInvalidateSubscriptions();
-  const opts = { mutation: { onSuccess: invalidate, onError } };
+  const opts = { mutation: { onError } };
   return {
     create: useCreateSubscription(opts),
     update: useUpdateSubscription(opts),

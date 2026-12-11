@@ -6,13 +6,15 @@
  */
 import {
   useMutation,
-  useQuery
+  useQuery,
+  useQueryClient
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
   MutationFunction,
+  MutationFunctionContext,
   QueryClient,
   QueryFunction,
   QueryKey,
@@ -30,7 +32,7 @@ import type {
   ProblemDetails
 } from '../../models';
 
-import { apiRequest } from '../../../transport';
+import { apiRequest } from '@danbro96/lupira-http/transport';
 
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
@@ -107,7 +109,7 @@ export const listPhotos = async (params?: ListPhotosParams, options?: Parameters
 
 export const getListPhotosQueryKey = (params?: ListPhotosParams,) => {
     return [
-    `/photo-api/photos`, ...(params ? [params] : [])
+    'photo-api','photos', ...(params ? [params] : [])
     ] as const;
     }
 
@@ -208,7 +210,7 @@ export const lookupPhotos = async (lookupPhotosRequest: LookupPhotosRequest, opt
 export const getLookupPhotosMutationKey = () => ['lookupPhotos'] as const;
 
 export const getLookupPhotosMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof lookupPhotos>>, TError,LookupPhotosMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof lookupPhotos>>, TError,LookupPhotosMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof lookupPhotos>>, TError,LookupPhotosMutationVariables, TContext> => {
 
 const mutationKey = getLookupPhotosMutationKey();
@@ -227,12 +229,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  lookupPhotos(data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof lookupPhotos>>, variables: LookupPhotosMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ queryKey: getListPhotosQueryKey() });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type LookupPhotosMutationResult = NonNullable<Awaited<ReturnType<typeof lookupPhotos>>>
     export type LookupPhotosMutationBody = LookupPhotosRequest
@@ -241,12 +248,13 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Hydrate up to 200 assets by id — turns relation references into renderable items. */
 export const useLookupPhotos = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof lookupPhotos>>, TError,LookupPhotosMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof lookupPhotos>>, TError,LookupPhotosMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof lookupPhotos>>,
         TError,
         LookupPhotosMutationVariables,
         TContext
       > => {
-      return useMutation(getLookupPhotosMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getLookupPhotosMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }

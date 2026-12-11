@@ -1,40 +1,25 @@
 import { defineConfig } from 'orval';
+import { bffClients, resourceInvalidation } from '@danbro96/lupira-config-orval';
 
 // One spec — the merged BFF surface — in two flavours, because the split is per call site, not per
 // app. `query` is for anything read straight off the server; `fetch` is for callers that own their
 // own caching: the mobile sync engine (cal + contact are mirrored into SQLite and rebase offline
-// edits) and the event photo strip. Both go through src/transport.ts (`@danbro96/lupira-http`'s
-// seam), which each app fills in.
+// edits) and the event photo strip. Both call `@danbro96/lupira-http`'s transport seam, which each
+// app fills in; models are generated once and shared.
 //
-// Models are generated once, by the query target, and the fetch target points at the same directory
-// so there is a single set of types. `clean` is deliberately off — it would let whichever target
-// runs second delete the other's output.
+// A mutation refreshes its own service; the BFF's `/api/contacts/{id}/context` also reads contact-api.
+const service = resourceInvalidation();
 
-const input = { target: '../../openapi/LupiraCalBff.json' } as const;
-const mutator = { path: './src/transport.ts', name: 'apiRequest' } as const;
-
-export default defineConfig({
-  query: {
-    input,
-    output: {
-      target: './src/generated/query/client.ts',
-      schemas: './src/generated/models',
-      client: 'react-query',
-      httpClient: 'fetch',
-      mode: 'tags-split',
-      clean: false,
-      override: { mutator, fetch: { includeHttpResponseReturnType: false } },
+export default defineConfig(
+  bffClients('../../openapi/LupiraCalBff.json', {
+    query: {
+      mutationInvalidates: (context) => [
+        ...service(context),
+        {
+          onMutations: context.mutations.filter((m) => m.path.startsWith('/contact-api/')).map((m) => m.operationName),
+          invalidates: ['getContactContext'],
+        },
+      ],
     },
-  },
-  fetch: {
-    input,
-    output: {
-      target: './src/generated/fetch/client.ts',
-      schemas: './src/generated/models',
-      client: 'fetch',
-      mode: 'tags-split',
-      clean: false,
-      override: { mutator, fetch: { includeHttpResponseReturnType: false } },
-    },
-  },
-});
+  }),
+);

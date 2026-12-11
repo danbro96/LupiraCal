@@ -17,7 +17,6 @@ import { initialsOf } from '@danbro96/lupira-domain-contacts/contactNames';
 import { PINNED_TAG, isPinned } from '@lupira/cal-domain/contactTiers';
 import { avatarColor } from '@danbro96/lupira-tokens-calendar/kinds';
 import { addressBookLabel, useAddressBooks } from '../../../state/useAddressBooks';
-import { useInvalidateContacts } from '../../../state/useInvalidate';
 import { useTieredContacts } from '../../../state/useTieredContacts';
 import { useAllContactGroups } from '../../../state/useContactGroups';
 import { matchesTerms, searchTerms } from '@danbro96/lupira-domain-core/textSearch';
@@ -167,10 +166,9 @@ function GroupRow({ group, search }: { group: ContactGroupDto; search: string })
 
 /** One contact row + a pin toggle (a reserved tag that keeps the contact in the Active tier). */
 function ContactRow({ contact: c, search }: { contact: ContactDto; search: string }) {
-  const invalidate = useInvalidateContacts();
   const showSnack = useSnackbar();
   const setTags = useSetContactTags({
-    mutation: { onSuccess: invalidate, onError: (e) => showSnack(errText(e) ?? 'Request failed.') },
+    mutation: { onError: (e) => showSnack(errText(e) ?? 'Request failed.') },
   });
   const pinned = isPinned(c);
 
@@ -231,10 +229,9 @@ function ContactRow({ contact: c, search }: { contact: ContactDto; search: strin
 }
 
 function NewContactForm({ defaultBookId, onDone }: { defaultBookId?: string; onDone: () => void }) {
-  const invalidate = useInvalidateContacts();
   const showSnack = useSnackbar();
   const create = useCreateContact({
-    mutation: { onSuccess: () => { onDone(); return invalidate(); }, onError: (e) => showSnack(errText(e) ?? 'Request failed.') },
+    mutation: { onSuccess: () => onDone(), onError: (e) => showSnack(errText(e) ?? 'Request failed.') },
   });
   const { addressBooks } = useAddressBooks();
   const [form, setForm] = useState({

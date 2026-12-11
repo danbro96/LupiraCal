@@ -24,7 +24,6 @@ import { categoryAllDayDefault, emptyItemForm, parseList, scheduleFromForm, with
 import { isItemCategory } from '@lupira/cal-domain/itemCategory';
 import type { PlaceSelection } from '@lupira/cal-domain/placeSelection';
 import { calendarLabel, useContainers } from '../../state/useContainers';
-import { useInvalidateItems } from '../../state/useInvalidate';
 import { useJoinItem } from '../../state/useJoinItem';
 import { readPref, writePref } from '../../state/localPrefs';
 import { useMyContactId } from '../../state/useMe';
@@ -64,7 +63,6 @@ export function NewItemModal({ onClose }: { onClose: () => void }) {
   const calendars = allCalendars.filter(isSelectableCalendar);
   const me = useMyContactId();
   const join = useJoinItem();
-  const invalidate = useInvalidateItems();
   const [, setSearchParams] = useSearchParams();
   const showSnack = useSnackbar();
   const create = useCreateItem({
@@ -79,7 +77,6 @@ export function NewItemModal({ onClose }: { onClose: () => void }) {
           next.delete('occ');
           return next;
         });
-        return invalidate();
       },
       onError: (e) => showSnack(errText(e) ?? 'Request failed.'),
     },

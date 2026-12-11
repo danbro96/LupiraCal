@@ -31,7 +31,6 @@ import { NO_ATTENDEES, attendeeSummary, roleLabel, rsvpLabel } from '@lupira/cal
 import { avatarColor } from '@danbro96/lupira-tokens-calendar/kinds';
 import { attendeeName } from '@danbro96/lupira-domain-contacts/contactNames';
 import { rsvpTone, type Tone } from '@lupira/cal-tokens/color';
-import { useInvalidateItems } from '../../../state/useInvalidate';
 import { useJoinItem } from '../../../state/useJoinItem';
 import { useMyContactId } from '../../../state/useMe';
 import { errText } from '../../errText';
@@ -64,7 +63,6 @@ const TONE_COLOR: Record<Tone, string> = {
  *  opens that contact; you are never ranked among the invitable — while you're not on the event, Join puts you
  *  on it already going and a pinned "You" invites you undecided. Clicking the current reply clears it. */
 export function AttendeesPanel({ item }: { item: CalendarItemDto }) {
-  const invalidate = useInvalidateItems();
   const me = useMyContactId();
   const join = useJoinItem();
   const { data: contacts } = useSearchContacts({});
@@ -74,7 +72,7 @@ export function AttendeesPanel({ item }: { item: CalendarItemDto }) {
   const attending = !!me && item.attendees.some((a) => a.contactId === me);
 
   const showSnack = useSnackbar();
-  const opts = { mutation: { onSuccess: invalidate, onError: (e: unknown) => showSnack(errText(e) ?? 'Request failed.') } };
+  const opts = { mutation: { onError: (e: unknown) => showSnack(errText(e) ?? 'Request failed.') } };
   const invite = useInviteParticipant(opts);
   const respond = useRespondToInvitation(opts);
   const attend = useConfirmAttendance(opts);

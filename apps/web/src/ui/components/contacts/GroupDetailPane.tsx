@@ -22,7 +22,6 @@ import {
 } from '@lupira/cal-api/query/contact';
 import type { ContactDto } from '@lupira/cal-api/models';
 import { matchesTerms, searchTerms } from '@danbro96/lupira-domain-core/textSearch';
-import { useInvalidateContacts } from '../../../state/useInvalidate';
 import { useGroup } from './useGroup';
 import { DrawerSection } from '../DrawerSection';
 import { PageHead } from '../Page';
@@ -33,15 +32,14 @@ import { BusinessIcon, GroupIcon } from '@danbro96/lupira-web-mui/icons';
 export function GroupDetailPane() {
   const { groupId } = useParams();
   const navigate = useNavigate();
-  const invalidate = useInvalidateContacts();
   const { group, isLoading } = useGroup(groupId);
   // Members can live in any book you can read — the group only belongs to one.
   const { data: readable } = useSearchContacts({});
 
-  const rename = useRenameContactGroup({ mutation: { onSuccess: invalidate } });
-  const del = useDeleteContactGroup({ mutation: { onSuccess: () => Promise.all([invalidate(), navigate('/contacts')]) } });
-  const addMember = useAddContactGroupMember({ mutation: { onSuccess: invalidate } });
-  const removeMember = useRemoveContactGroupMember({ mutation: { onSuccess: invalidate } });
+  const rename = useRenameContactGroup();
+  const del = useDeleteContactGroup({ mutation: { onSuccess: () => navigate('/contacts') } });
+  const addMember = useAddContactGroupMember();
+  const removeMember = useRemoveContactGroupMember();
   const [addKey, setAddKey] = useState(0);
 
   if (!group) {

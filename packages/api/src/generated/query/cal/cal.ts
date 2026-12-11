@@ -5,14 +5,17 @@
  * OpenAPI spec version: v1
  */
 import {
+  matchQuery,
   useMutation,
-  useQuery
+  useQuery,
+  useQueryClient
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
   MutationFunction,
+  MutationFunctionContext,
   QueryClient,
   QueryFunction,
   QueryKey,
@@ -78,7 +81,7 @@ import type {
   UpdateSubscriptionRequest
 } from '../../models';
 
-import { apiRequest } from '../../../transport';
+import { apiRequest } from '@danbro96/lupira-http/transport';
 
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
@@ -149,7 +152,7 @@ export const bootstrapMe = async (nullBootstrapRequest?: null | BootstrapRequest
 export const getBootstrapMeMutationKey = () => ['bootstrapMe'] as const;
 
 export const getBootstrapMeMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bootstrapMe>>, TError,BootstrapMeMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bootstrapMe>>, TError,BootstrapMeMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof bootstrapMe>>, TError,BootstrapMeMutationVariables, TContext> => {
 
 const mutationKey = getBootstrapMeMutationKey();
@@ -168,12 +171,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  bootstrapMe(data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof bootstrapMe>>, variables: BootstrapMeMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type BootstrapMeMutationResult = NonNullable<Awaited<ReturnType<typeof bootstrapMe>>>
     export type BootstrapMeMutationBody = null | BootstrapRequest | undefined
@@ -182,14 +190,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Idempotently ensure the caller has the standard calendar set; returns it. Calendars it creates get the optional body's DefaultTimezone (IANA id), else the server default; existing calendars are unchanged. */
 export const useBootstrapMe = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bootstrapMe>>, TError,BootstrapMeMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bootstrapMe>>, TError,BootstrapMeMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof bootstrapMe>>,
         TError,
         BootstrapMeMutationVariables,
         TContext
       > => {
-      return useMutation(getBootstrapMeMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getBootstrapMeMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getGetPlaceUsageUrl = (params?: GetPlaceUsageParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -226,7 +235,7 @@ export const getPlaceUsage = async (params?: GetPlaceUsageParams, options?: Para
 
 export const getGetPlaceUsageQueryKey = (params?: GetPlaceUsageParams,) => {
     return [
-    `/api/place-usage`, ...(params ? [params] : [])
+    'api','place-usage', ...(params ? [params] : [])
     ] as const;
     }
 
@@ -333,7 +342,7 @@ export const getParticipationSummary = async (params?: GetParticipationSummaryPa
 
 export const getGetParticipationSummaryQueryKey = (params?: GetParticipationSummaryParams,) => {
     return [
-    `/api/participation/summary`, ...(params ? [params] : [])
+    'api','participation','summary', ...(params ? [params] : [])
     ] as const;
     }
 
@@ -433,7 +442,7 @@ export const listContainers = async ( options?: Parameters<typeof apiRequest>[1]
 
 export const getListContainersQueryKey = () => {
     return [
-    `/api/calendars`
+    'api','calendars'
     ] as const;
     }
 
@@ -534,7 +543,7 @@ export const createCalendar = async (createCalendarRequest: CreateCalendarReques
 export const getCreateCalendarMutationKey = () => ['createCalendar'] as const;
 
 export const getCreateCalendarMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCalendar>>, TError,CreateCalendarMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCalendar>>, TError,CreateCalendarMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createCalendar>>, TError,CreateCalendarMutationVariables, TContext> => {
 
 const mutationKey = getCreateCalendarMutationKey();
@@ -553,12 +562,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  createCalendar(data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof createCalendar>>, variables: CreateCalendarMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type CreateCalendarMutationResult = NonNullable<Awaited<ReturnType<typeof createCalendar>>>
     export type CreateCalendarMutationBody = CreateCalendarRequest
@@ -567,14 +581,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Create a calendar. DefaultTimezone (IANA id) defaults to the server default. (Address books are managed by LupiraContactApi.) */
 export const useCreateCalendar = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCalendar>>, TError,CreateCalendarMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCalendar>>, TError,CreateCalendarMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createCalendar>>,
         TError,
         CreateCalendarMutationVariables,
         TContext
       > => {
-      return useMutation(getCreateCalendarMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getCreateCalendarMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getGrantCalendarOwnerUrl = (calendarId: string,) => {
 
@@ -606,7 +621,7 @@ export const grantCalendarOwner = async (calendarId: string,
 export const getGrantCalendarOwnerMutationKey = () => ['grantCalendarOwner'] as const;
 
 export const getGrantCalendarOwnerMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof grantCalendarOwner>>, TError,GrantCalendarOwnerMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof grantCalendarOwner>>, TError,GrantCalendarOwnerMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof grantCalendarOwner>>, TError,GrantCalendarOwnerMutationVariables, TContext> => {
 
 const mutationKey = getGrantCalendarOwnerMutationKey();
@@ -625,12 +640,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  grantCalendarOwner(calendarId,data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof grantCalendarOwner>>, variables: GrantCalendarOwnerMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type GrantCalendarOwnerMutationResult = NonNullable<Awaited<ReturnType<typeof grantCalendarOwner>>>
     export type GrantCalendarOwnerMutationBody = GrantOwnerRequest
@@ -639,14 +659,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Grant a member access to a calendar (access = owner|read-write|read; default owner). */
 export const useGrantCalendarOwner = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof grantCalendarOwner>>, TError,GrantCalendarOwnerMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof grantCalendarOwner>>, TError,GrantCalendarOwnerMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof grantCalendarOwner>>,
         TError,
         GrantCalendarOwnerMutationVariables,
         TContext
       > => {
-      return useMutation(getGrantCalendarOwnerMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getGrantCalendarOwnerMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getRevokeCalendarOwnerUrl = (calendarId: string,
     params: RevokeCalendarOwnerParams,) => {
@@ -686,7 +707,7 @@ export const revokeCalendarOwner = async (calendarId: string,
 export const getRevokeCalendarOwnerMutationKey = () => ['revokeCalendarOwner'] as const;
 
 export const getRevokeCalendarOwnerMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeCalendarOwner>>, TError,RevokeCalendarOwnerMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeCalendarOwner>>, TError,RevokeCalendarOwnerMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof revokeCalendarOwner>>, TError,RevokeCalendarOwnerMutationVariables, TContext> => {
 
 const mutationKey = getRevokeCalendarOwnerMutationKey();
@@ -705,12 +726,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  revokeCalendarOwner(calendarId,params,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof revokeCalendarOwner>>, variables: RevokeCalendarOwnerMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type RevokeCalendarOwnerMutationResult = NonNullable<Awaited<ReturnType<typeof revokeCalendarOwner>>>
 
@@ -719,14 +745,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Revoke a member's access to a calendar (by email). 409 if it would remove the last owner. */
 export const useRevokeCalendarOwner = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeCalendarOwner>>, TError,RevokeCalendarOwnerMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeCalendarOwner>>, TError,RevokeCalendarOwnerMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof revokeCalendarOwner>>,
         TError,
         RevokeCalendarOwnerMutationVariables,
         TContext
       > => {
-      return useMutation(getRevokeCalendarOwnerMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getRevokeCalendarOwnerMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getListSubscriptionsUrl = (calendarId: string,) => {
 
@@ -756,7 +783,7 @@ export const listSubscriptions = async (calendarId: string, options?: Parameters
 
 export const getListSubscriptionsQueryKey = (calendarId: string,) => {
     return [
-    `/api/calendars/${calendarId}/subscriptions`
+    'api','calendars',calendarId,'subscriptions'
     ] as const;
     }
 
@@ -858,7 +885,7 @@ export const createSubscription = async (calendarId: string,
 export const getCreateSubscriptionMutationKey = () => ['createSubscription'] as const;
 
 export const getCreateSubscriptionMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createSubscription>>, TError,CreateSubscriptionMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createSubscription>>, TError,CreateSubscriptionMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createSubscription>>, TError,CreateSubscriptionMutationVariables, TContext> => {
 
 const mutationKey = getCreateSubscriptionMutationKey();
@@ -877,12 +904,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  createSubscription(calendarId,data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof createSubscription>>, variables: CreateSubscriptionMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type CreateSubscriptionMutationResult = NonNullable<Awaited<ReturnType<typeof createSubscription>>>
     export type CreateSubscriptionMutationBody = CreateSubscriptionRequest
@@ -891,14 +923,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Subscribe a calendar to a published calendar feed (http, https or webcal address); owner-only. Its events appear read-only in the calendar after the first sync. */
 export const useCreateSubscription = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createSubscription>>, TError,CreateSubscriptionMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createSubscription>>, TError,CreateSubscriptionMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createSubscription>>,
         TError,
         CreateSubscriptionMutationVariables,
         TContext
       > => {
-      return useMutation(getCreateSubscriptionMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getCreateSubscriptionMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getUpdateSubscriptionUrl = (calendarId: string,
     subscriptionId: string,) => {
@@ -932,7 +965,7 @@ export const updateSubscription = async (calendarId: string,
 export const getUpdateSubscriptionMutationKey = () => ['updateSubscription'] as const;
 
 export const getUpdateSubscriptionMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateSubscription>>, TError,UpdateSubscriptionMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateSubscription>>, TError,UpdateSubscriptionMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateSubscription>>, TError,UpdateSubscriptionMutationVariables, TContext> => {
 
 const mutationKey = getUpdateSubscriptionMutationKey();
@@ -951,12 +984,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  updateSubscription(calendarId,subscriptionId,data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof updateSubscription>>, variables: UpdateSubscriptionMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type UpdateSubscriptionMutationResult = NonNullable<Awaited<ReturnType<typeof updateSubscription>>>
     export type UpdateSubscriptionMutationBody = UpdateSubscriptionRequest
@@ -965,14 +1003,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Rename or recolour a subscription, or point it at a new feed address (which restarts its sync); owner-only. */
 export const useUpdateSubscription = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateSubscription>>, TError,UpdateSubscriptionMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateSubscription>>, TError,UpdateSubscriptionMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateSubscription>>,
         TError,
         UpdateSubscriptionMutationVariables,
         TContext
       > => {
-      return useMutation(getUpdateSubscriptionMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getUpdateSubscriptionMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getDeleteSubscriptionUrl = (calendarId: string,
     subscriptionId: string,) => {
@@ -1005,7 +1044,7 @@ export const deleteSubscription = async (calendarId: string,
 export const getDeleteSubscriptionMutationKey = () => ['deleteSubscription'] as const;
 
 export const getDeleteSubscriptionMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteSubscription>>, TError,DeleteSubscriptionMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteSubscription>>, TError,DeleteSubscriptionMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof deleteSubscription>>, TError,DeleteSubscriptionMutationVariables, TContext> => {
 
 const mutationKey = getDeleteSubscriptionMutationKey();
@@ -1024,12 +1063,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  deleteSubscription(calendarId,subscriptionId,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof deleteSubscription>>, variables: DeleteSubscriptionMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type DeleteSubscriptionMutationResult = NonNullable<Awaited<ReturnType<typeof deleteSubscription>>>
 
@@ -1038,14 +1082,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Remove a subscription and its events from the calendar; owner-only. */
 export const useDeleteSubscription = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteSubscription>>, TError,DeleteSubscriptionMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteSubscription>>, TError,DeleteSubscriptionMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof deleteSubscription>>,
         TError,
         DeleteSubscriptionMutationVariables,
         TContext
       > => {
-      return useMutation(getDeleteSubscriptionMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getDeleteSubscriptionMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getRefreshSubscriptionUrl = (calendarId: string,
     subscriptionId: string,) => {
@@ -1078,7 +1123,7 @@ export const refreshSubscription = async (calendarId: string,
 export const getRefreshSubscriptionMutationKey = () => ['refreshSubscription'] as const;
 
 export const getRefreshSubscriptionMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshSubscription>>, TError,RefreshSubscriptionMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshSubscription>>, TError,RefreshSubscriptionMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof refreshSubscription>>, TError,RefreshSubscriptionMutationVariables, TContext> => {
 
 const mutationKey = getRefreshSubscriptionMutationKey();
@@ -1097,12 +1142,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  refreshSubscription(calendarId,subscriptionId,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof refreshSubscription>>, variables: RefreshSubscriptionMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type RefreshSubscriptionMutationResult = NonNullable<Awaited<ReturnType<typeof refreshSubscription>>>
 
@@ -1111,14 +1161,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Fetch the feed again soon; owner-only. Within a short cooldown of the last attempt nothing changes. Returns the current status. */
 export const useRefreshSubscription = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshSubscription>>, TError,RefreshSubscriptionMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshSubscription>>, TError,RefreshSubscriptionMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof refreshSubscription>>,
         TError,
         RefreshSubscriptionMutationVariables,
         TContext
       > => {
-      return useMutation(getRefreshSubscriptionMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getRefreshSubscriptionMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getGetSubscribedEventUrl = (calendarId: string,
     subscriptionId: string,
@@ -1154,7 +1205,7 @@ export const getGetSubscribedEventQueryKey = (calendarId: string,
     subscriptionId: string,
     eventId: string,) => {
     return [
-    `/api/calendars/${calendarId}/subscriptions/${subscriptionId}/events/${eventId}`
+    'api','calendars',calendarId,'subscriptions',subscriptionId,'events',eventId
     ] as const;
     }
 
@@ -1271,7 +1322,7 @@ export const searchItems = async (params?: SearchItemsParams, options?: Paramete
 
 export const getSearchItemsQueryKey = (params?: SearchItemsParams,) => {
     return [
-    `/api/items`, ...(params ? [params] : [])
+    'api','items', ...(params ? [params] : [])
     ] as const;
     }
 
@@ -1372,7 +1423,7 @@ export const createItem = async (createCalendarItemRequest: CreateCalendarItemRe
 export const getCreateItemMutationKey = () => ['createItem'] as const;
 
 export const getCreateItemMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createItem>>, TError,CreateItemMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createItem>>, TError,CreateItemMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createItem>>, TError,CreateItemMutationVariables, TContext> => {
 
 const mutationKey = getCreateItemMutationKey();
@@ -1391,12 +1442,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  createItem(data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof createItem>>, variables: CreateItemMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type CreateItemMutationResult = NonNullable<Awaited<ReturnType<typeof createItem>>>
     export type CreateItemMutationBody = CreateCalendarItemRequest
@@ -1405,14 +1461,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Create a calendar item (filed into CalendarId if given, else unfiled for later curation). A location is a resolved PlaceId (Location = its label), or free text kept as a label only with LocationUnresolved=true (no geo lookup); free text alone 400s. */
 export const useCreateItem = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createItem>>, TError,CreateItemMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createItem>>, TError,CreateItemMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createItem>>,
         TError,
         CreateItemMutationVariables,
         TContext
       > => {
-      return useMutation(getCreateItemMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getCreateItemMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getReadItemDraftsUrl = (params?: ReadItemDraftsParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -1452,7 +1509,7 @@ export const readItemDrafts = async (readItemDraftsBody: string,
 export const getReadItemDraftsMutationKey = () => ['readItemDrafts'] as const;
 
 export const getReadItemDraftsMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof readItemDrafts>>, TError,ReadItemDraftsMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof readItemDrafts>>, TError,ReadItemDraftsMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof readItemDrafts>>, TError,ReadItemDraftsMutationVariables, TContext> => {
 
 const mutationKey = getReadItemDraftsMutationKey();
@@ -1471,12 +1528,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  readItemDrafts(data,params,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof readItemDrafts>>, variables: ReadItemDraftsMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type ReadItemDraftsMutationResult = NonNullable<Awaited<ReturnType<typeof readItemDrafts>>>
     export type ReadItemDraftsMutationBody = string
@@ -1488,14 +1550,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
  * @summary Reads a calendar file into item drafts without saving them.
  */
 export const useReadItemDrafts = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof readItemDrafts>>, TError,ReadItemDraftsMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof readItemDrafts>>, TError,ReadItemDraftsMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof readItemDrafts>>,
         TError,
         ReadItemDraftsMutationVariables,
         TContext
       > => {
-      return useMutation(getReadItemDraftsMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getReadItemDraftsMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getGetItemUrl = (id: string,) => {
 
@@ -1525,7 +1588,7 @@ export const getItem = async (id: string, options?: Parameters<typeof apiRequest
 
 export const getGetItemQueryKey = (id: string,) => {
     return [
-    `/api/items/${id}`
+    'api','items',id
     ] as const;
     }
 
@@ -1627,7 +1690,7 @@ export const updateItem = async (id: string,
 export const getUpdateItemMutationKey = () => ['updateItem'] as const;
 
 export const getUpdateItemMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateItem>>, TError,UpdateItemMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateItem>>, TError,UpdateItemMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateItem>>, TError,UpdateItemMutationVariables, TContext> => {
 
 const mutationKey = getUpdateItemMutationKey();
@@ -1646,12 +1709,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  updateItem(id,data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof updateItem>>, variables: UpdateItemMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type UpdateItemMutationResult = NonNullable<Awaited<ReturnType<typeof updateItem>>>
     export type UpdateItemMutationBody = UpdateCalendarItemRequest
@@ -1660,14 +1728,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Update a calendar item. Plain fields: omitted = kept; fields paired with a *Provided sentinel are written verbatim when it is true (enables clearing recurrence, switching all-day, editing timezones, clearing the parent with ParentItemIdProvided=true and a null ParentItemId). A location change needs PlaceId, or LocationUnresolved=true to store Location as a label with no place. Offline clients send Idempotency-Key (their command id) + body OccurredAt for replay-safe, last-writer-wins updates. */
 export const useUpdateItem = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateItem>>, TError,UpdateItemMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateItem>>, TError,UpdateItemMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateItem>>,
         TError,
         UpdateItemMutationVariables,
         TContext
       > => {
-      return useMutation(getUpdateItemMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getUpdateItemMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getDeleteItemUrl = (id: string,) => {
 
@@ -1698,7 +1767,7 @@ export const deleteItem = async (id: string, options?: Parameters<typeof apiRequ
 export const getDeleteItemMutationKey = () => ['deleteItem'] as const;
 
 export const getDeleteItemMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteItem>>, TError,DeleteItemMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteItem>>, TError,DeleteItemMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof deleteItem>>, TError,DeleteItemMutationVariables, TContext> => {
 
 const mutationKey = getDeleteItemMutationKey();
@@ -1717,12 +1786,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  deleteItem(id,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof deleteItem>>, variables: DeleteItemMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type DeleteItemMutationResult = NonNullable<Awaited<ReturnType<typeof deleteItem>>>
 
@@ -1731,14 +1805,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Delete a calendar item (soft delete + tombstone). A replay bearing the same Idempotency-Key succeeds instead of 404ing. */
 export const useDeleteItem = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteItem>>, TError,DeleteItemMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteItem>>, TError,DeleteItemMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof deleteItem>>,
         TError,
         DeleteItemMutationVariables,
         TContext
       > => {
-      return useMutation(getDeleteItemMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getDeleteItemMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getChangeOccurrenceUrl = (id: string,
     originalStart: string,) => {
@@ -1772,7 +1847,7 @@ export const changeOccurrence = async (id: string,
 export const getChangeOccurrenceMutationKey = () => ['changeOccurrence'] as const;
 
 export const getChangeOccurrenceMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof changeOccurrence>>, TError,ChangeOccurrenceMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof changeOccurrence>>, TError,ChangeOccurrenceMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof changeOccurrence>>, TError,ChangeOccurrenceMutationVariables, TContext> => {
 
 const mutationKey = getChangeOccurrenceMutationKey();
@@ -1791,12 +1866,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  changeOccurrence(id,originalStart,data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof changeOccurrence>>, variables: ChangeOccurrenceMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type ChangeOccurrenceMutationResult = NonNullable<Awaited<ReturnType<typeof changeOccurrence>>>
     export type ChangeOccurrenceMutationBody = ChangeOccurrenceRequest
@@ -1805,14 +1885,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Change one occurrence of a recurring item, addressed by its unmodified start (UTC, e.g. 2026-05-31T16:00:00Z; originalStart from SearchItems). Excluded=true removes it from the series; otherwise StartsAt/EndsAt/Title/Description/Status override the series for that occurrence (omitted = inherit). Replaces the occurrence's previous change. */
 export const useChangeOccurrence = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof changeOccurrence>>, TError,ChangeOccurrenceMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof changeOccurrence>>, TError,ChangeOccurrenceMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof changeOccurrence>>,
         TError,
         ChangeOccurrenceMutationVariables,
         TContext
       > => {
-      return useMutation(getChangeOccurrenceMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getChangeOccurrenceMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getRestoreOccurrenceUrl = (id: string,
     originalStart: string,
@@ -1854,7 +1935,7 @@ export const restoreOccurrence = async (id: string,
 export const getRestoreOccurrenceMutationKey = () => ['restoreOccurrence'] as const;
 
 export const getRestoreOccurrenceMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof restoreOccurrence>>, TError,RestoreOccurrenceMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof restoreOccurrence>>, TError,RestoreOccurrenceMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof restoreOccurrence>>, TError,RestoreOccurrenceMutationVariables, TContext> => {
 
 const mutationKey = getRestoreOccurrenceMutationKey();
@@ -1873,12 +1954,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  restoreOccurrence(id,originalStart,params,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof restoreOccurrence>>, variables: RestoreOccurrenceMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type RestoreOccurrenceMutationResult = NonNullable<Awaited<ReturnType<typeof restoreOccurrence>>>
 
@@ -1887,14 +1973,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Revert one occurrence of a recurring item to the series (drops its exclusion or override). */
 export const useRestoreOccurrence = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof restoreOccurrence>>, TError,RestoreOccurrenceMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof restoreOccurrence>>, TError,RestoreOccurrenceMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof restoreOccurrence>>,
         TError,
         RestoreOccurrenceMutationVariables,
         TContext
       > => {
-      return useMutation(getRestoreOccurrenceMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getRestoreOccurrenceMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getChangeFollowingOccurrencesUrl = (id: string,
     originalStart: string,) => {
@@ -1928,7 +2015,7 @@ export const changeFollowingOccurrences = async (id: string,
 export const getChangeFollowingOccurrencesMutationKey = () => ['changeFollowingOccurrences'] as const;
 
 export const getChangeFollowingOccurrencesMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof changeFollowingOccurrences>>, TError,ChangeFollowingOccurrencesMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof changeFollowingOccurrences>>, TError,ChangeFollowingOccurrencesMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof changeFollowingOccurrences>>, TError,ChangeFollowingOccurrencesMutationVariables, TContext> => {
 
 const mutationKey = getChangeFollowingOccurrencesMutationKey();
@@ -1947,12 +2034,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  changeFollowingOccurrences(id,originalStart,data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof changeFollowingOccurrences>>, variables: ChangeFollowingOccurrencesMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type ChangeFollowingOccurrencesMutationResult = NonNullable<Awaited<ReturnType<typeof changeFollowingOccurrences>>>
     export type ChangeFollowingOccurrencesMutationBody = ChangeFollowingOccurrencesRequest
@@ -1961,14 +2053,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Change one occurrence of a recurring item and every one after it, addressed by its unmodified start (UTC; originalStart from SearchItems). The series ends before it; a new series continuing it (continuesItemId) takes the rest with Changes applied, or Excluded=true deletes them. At the first occurrence the whole series is updated or deleted instead. SourceKey fixes the new series' id for offline clients; an OccurredAt older than the series' last schedule change is a 409. A one-off added occurrence can't start a series (400). */
 export const useChangeFollowingOccurrences = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof changeFollowingOccurrences>>, TError,ChangeFollowingOccurrencesMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof changeFollowingOccurrences>>, TError,ChangeFollowingOccurrencesMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof changeFollowingOccurrences>>,
         TError,
         ChangeFollowingOccurrencesMutationVariables,
         TContext
       > => {
-      return useMutation(getChangeFollowingOccurrencesMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getChangeFollowingOccurrencesMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getMergeItemMetadataUrl = (id: string,
     params?: MergeItemMetadataParams,) => {
@@ -2009,7 +2102,7 @@ export const mergeItemMetadata = async (id: string,
 export const getMergeItemMetadataMutationKey = () => ['mergeItemMetadata'] as const;
 
 export const getMergeItemMetadataMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof mergeItemMetadata>>, TError,MergeItemMetadataMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof mergeItemMetadata>>, TError,MergeItemMetadataMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof mergeItemMetadata>>, TError,MergeItemMetadataMutationVariables, TContext> => {
 
 const mutationKey = getMergeItemMetadataMutationKey();
@@ -2028,12 +2121,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  mergeItemMetadata(id,data,params,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof mergeItemMetadata>>, variables: MergeItemMetadataMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type MergeItemMetadataMutationResult = NonNullable<Awaited<ReturnType<typeof mergeItemMetadata>>>
     export type MergeItemMetadataMutationBody = JsonObject
@@ -2042,14 +2140,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Merge arbitrary JSON metadata into a calendar item. Offline clients pass ?occurredAt= + Idempotency-Key for replay-safe, last-writer-wins merges. */
 export const useMergeItemMetadata = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof mergeItemMetadata>>, TError,MergeItemMetadataMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof mergeItemMetadata>>, TError,MergeItemMetadataMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof mergeItemMetadata>>,
         TError,
         MergeItemMetadataMutationVariables,
         TContext
       > => {
-      return useMutation(getMergeItemMetadataMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getMergeItemMetadataMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getSetItemPromptUrl = (id: string,) => {
 
@@ -2081,7 +2180,7 @@ export const setItemPrompt = async (id: string,
 export const getSetItemPromptMutationKey = () => ['setItemPrompt'] as const;
 
 export const getSetItemPromptMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setItemPrompt>>, TError,SetItemPromptMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setItemPrompt>>, TError,SetItemPromptMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof setItemPrompt>>, TError,SetItemPromptMutationVariables, TContext> => {
 
 const mutationKey = getSetItemPromptMutationKey();
@@ -2100,12 +2199,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  setItemPrompt(id,data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof setItemPrompt>>, variables: SetItemPromptMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type SetItemPromptMutationResult = NonNullable<Awaited<ReturnType<typeof setItemPrompt>>>
     export type SetItemPromptMutationBody = SetItemPromptRequest
@@ -2114,14 +2218,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Set the LLM-interpreted payload on an item (server-side only; never in the export). 409 if the item carries an action. */
 export const useSetItemPrompt = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setItemPrompt>>, TError,SetItemPromptMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setItemPrompt>>, TError,SetItemPromptMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof setItemPrompt>>,
         TError,
         SetItemPromptMutationVariables,
         TContext
       > => {
-      return useMutation(getSetItemPromptMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getSetItemPromptMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getClearItemPromptUrl = (id: string,
     params?: ClearItemPromptParams,) => {
@@ -2161,7 +2266,7 @@ export const clearItemPrompt = async (id: string,
 export const getClearItemPromptMutationKey = () => ['clearItemPrompt'] as const;
 
 export const getClearItemPromptMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof clearItemPrompt>>, TError,ClearItemPromptMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof clearItemPrompt>>, TError,ClearItemPromptMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof clearItemPrompt>>, TError,ClearItemPromptMutationVariables, TContext> => {
 
 const mutationKey = getClearItemPromptMutationKey();
@@ -2180,12 +2285,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  clearItemPrompt(id,params,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof clearItemPrompt>>, variables: ClearItemPromptMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type ClearItemPromptMutationResult = NonNullable<Awaited<ReturnType<typeof clearItemPrompt>>>
 
@@ -2194,14 +2304,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Clear the item's LLM payload. */
 export const useClearItemPrompt = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof clearItemPrompt>>, TError,ClearItemPromptMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof clearItemPrompt>>, TError,ClearItemPromptMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof clearItemPrompt>>,
         TError,
         ClearItemPromptMutationVariables,
         TContext
       > => {
-      return useMutation(getClearItemPromptMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getClearItemPromptMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getSetItemActionUrl = (id: string,) => {
 
@@ -2233,7 +2344,7 @@ export const setItemAction = async (id: string,
 export const getSetItemActionMutationKey = () => ['setItemAction'] as const;
 
 export const getSetItemActionMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setItemAction>>, TError,SetItemActionMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setItemAction>>, TError,SetItemActionMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof setItemAction>>, TError,SetItemActionMutationVariables, TContext> => {
 
 const mutationKey = getSetItemActionMutationKey();
@@ -2252,12 +2363,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  setItemAction(id,data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof setItemAction>>, variables: SetItemActionMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type SetItemActionMutationResult = NonNullable<Awaited<ReturnType<typeof setItemAction>>>
     export type SetItemActionMutationBody = SetItemActionRequest
@@ -2266,14 +2382,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Set the deterministic payload on an item (server-side only; never in the export). 409 if the item carries a prompt. */
 export const useSetItemAction = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setItemAction>>, TError,SetItemActionMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setItemAction>>, TError,SetItemActionMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof setItemAction>>,
         TError,
         SetItemActionMutationVariables,
         TContext
       > => {
-      return useMutation(getSetItemActionMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getSetItemActionMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getClearItemActionUrl = (id: string,
     params?: ClearItemActionParams,) => {
@@ -2313,7 +2430,7 @@ export const clearItemAction = async (id: string,
 export const getClearItemActionMutationKey = () => ['clearItemAction'] as const;
 
 export const getClearItemActionMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof clearItemAction>>, TError,ClearItemActionMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof clearItemAction>>, TError,ClearItemActionMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof clearItemAction>>, TError,ClearItemActionMutationVariables, TContext> => {
 
 const mutationKey = getClearItemActionMutationKey();
@@ -2332,12 +2449,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  clearItemAction(id,params,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof clearItemAction>>, variables: ClearItemActionMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type ClearItemActionMutationResult = NonNullable<Awaited<ReturnType<typeof clearItemAction>>>
 
@@ -2346,14 +2468,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Clear the item's deterministic payload. */
 export const useClearItemAction = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof clearItemAction>>, TError,ClearItemActionMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof clearItemAction>>, TError,ClearItemActionMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof clearItemAction>>,
         TError,
         ClearItemActionMutationVariables,
         TContext
       > => {
-      return useMutation(getClearItemActionMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getClearItemActionMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getCreateItemRelationUrl = (id: string,) => {
 
@@ -2385,7 +2508,7 @@ export const createItemRelation = async (id: string,
 export const getCreateItemRelationMutationKey = () => ['createItemRelation'] as const;
 
 export const getCreateItemRelationMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createItemRelation>>, TError,CreateItemRelationMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createItemRelation>>, TError,CreateItemRelationMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createItemRelation>>, TError,CreateItemRelationMutationVariables, TContext> => {
 
 const mutationKey = getCreateItemRelationMutationKey();
@@ -2404,12 +2527,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  createItemRelation(id,data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof createItemRelation>>, variables: CreateItemRelationMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type CreateItemRelationMutationResult = NonNullable<Awaited<ReturnType<typeof createItemRelation>>>
     export type CreateItemRelationMutationBody = CreateRelationRequest
@@ -2418,14 +2546,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Link a calendar item to an external reference (e.g. a LupiraTasks item, or an Activity-API engagement/project). */
 export const useCreateItemRelation = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createItemRelation>>, TError,CreateItemRelationMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createItemRelation>>, TError,CreateItemRelationMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createItemRelation>>,
         TError,
         CreateItemRelationMutationVariables,
         TContext
       > => {
-      return useMutation(getCreateItemRelationMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getCreateItemRelationMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getListItemRelationsUrl = (id: string,) => {
 
@@ -2455,7 +2584,7 @@ export const listItemRelations = async (id: string, options?: Parameters<typeof 
 
 export const getListItemRelationsQueryKey = (id: string,) => {
     return [
-    `/api/items/${id}/relations`
+    'api','items',id,'relations'
     ] as const;
     }
 
@@ -2562,7 +2691,7 @@ export const listRelationEdges = async (params: ListRelationEdgesParams, options
 
 export const getListRelationEdgesQueryKey = (params?: ListRelationEdgesParams,) => {
     return [
-    `/api/relations/edges`, ...(params ? [params] : [])
+    'api','relations','edges', ...(params ? [params] : [])
     ] as const;
     }
 
@@ -2669,7 +2798,7 @@ export const getHotspots = async (params?: GetHotspotsParams, options?: Paramete
 
 export const getGetHotspotsQueryKey = (params?: GetHotspotsParams,) => {
     return [
-    `/api/hotspots`, ...(params ? [params] : [])
+    'api','hotspots', ...(params ? [params] : [])
     ] as const;
     }
 
@@ -2769,7 +2898,7 @@ export const listProposedItems = async (calendarId: string, options?: Parameters
 
 export const getListProposedItemsQueryKey = (calendarId: string,) => {
     return [
-    `/api/calendars/${calendarId}/proposed`
+    'api','calendars',calendarId,'proposed'
     ] as const;
     }
 
@@ -2881,7 +3010,7 @@ export const acceptItemIntoCalendar = async (itemId: string,
 export const getAcceptItemIntoCalendarMutationKey = () => ['acceptItemIntoCalendar'] as const;
 
 export const getAcceptItemIntoCalendarMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof acceptItemIntoCalendar>>, TError,AcceptItemIntoCalendarMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof acceptItemIntoCalendar>>, TError,AcceptItemIntoCalendarMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof acceptItemIntoCalendar>>, TError,AcceptItemIntoCalendarMutationVariables, TContext> => {
 
 const mutationKey = getAcceptItemIntoCalendarMutationKey();
@@ -2900,12 +3029,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  acceptItemIntoCalendar(itemId,calendarId,params,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof acceptItemIntoCalendar>>, variables: AcceptItemIntoCalendarMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type AcceptItemIntoCalendarMutationResult = NonNullable<Awaited<ReturnType<typeof acceptItemIntoCalendar>>>
 
@@ -2914,14 +3048,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Accept a proposed item into a calendar. Offline clients pass ?occurredAt= + Idempotency-Key for replay-safe, last-writer-wins filing. */
 export const useAcceptItemIntoCalendar = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof acceptItemIntoCalendar>>, TError,AcceptItemIntoCalendarMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof acceptItemIntoCalendar>>, TError,AcceptItemIntoCalendarMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof acceptItemIntoCalendar>>,
         TError,
         AcceptItemIntoCalendarMutationVariables,
         TContext
       > => {
-      return useMutation(getAcceptItemIntoCalendarMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getAcceptItemIntoCalendarMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getFileItemToCalendarUrl = (itemId: string,
     calendarId: string,
@@ -2963,7 +3098,7 @@ export const fileItemToCalendar = async (itemId: string,
 export const getFileItemToCalendarMutationKey = () => ['fileItemToCalendar'] as const;
 
 export const getFileItemToCalendarMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fileItemToCalendar>>, TError,FileItemToCalendarMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fileItemToCalendar>>, TError,FileItemToCalendarMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof fileItemToCalendar>>, TError,FileItemToCalendarMutationVariables, TContext> => {
 
 const mutationKey = getFileItemToCalendarMutationKey();
@@ -2982,12 +3117,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  fileItemToCalendar(itemId,calendarId,params,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof fileItemToCalendar>>, variables: FileItemToCalendarMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type FileItemToCalendarMutationResult = NonNullable<Awaited<ReturnType<typeof fileItemToCalendar>>>
 
@@ -2996,14 +3136,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary File an existing item into a calendar (status=proposed|accepted, default proposed). Offline clients pass ?occurredAt= + Idempotency-Key. */
 export const useFileItemToCalendar = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fileItemToCalendar>>, TError,FileItemToCalendarMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fileItemToCalendar>>, TError,FileItemToCalendarMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fileItemToCalendar>>,
         TError,
         FileItemToCalendarMutationVariables,
         TContext
       > => {
-      return useMutation(getFileItemToCalendarMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getFileItemToCalendarMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getRemoveItemFromCalendarUrl = (itemId: string,
     calendarId: string,
@@ -3045,7 +3186,7 @@ export const removeItemFromCalendar = async (itemId: string,
 export const getRemoveItemFromCalendarMutationKey = () => ['removeItemFromCalendar'] as const;
 
 export const getRemoveItemFromCalendarMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeItemFromCalendar>>, TError,RemoveItemFromCalendarMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeItemFromCalendar>>, TError,RemoveItemFromCalendarMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof removeItemFromCalendar>>, TError,RemoveItemFromCalendarMutationVariables, TContext> => {
 
 const mutationKey = getRemoveItemFromCalendarMutationKey();
@@ -3064,12 +3205,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  removeItemFromCalendar(itemId,calendarId,params,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof removeItemFromCalendar>>, variables: RemoveItemFromCalendarMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type RemoveItemFromCalendarMutationResult = NonNullable<Awaited<ReturnType<typeof removeItemFromCalendar>>>
 
@@ -3078,14 +3224,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Remove an item from a calendar (reject / unfile). Offline clients pass ?occurredAt= + Idempotency-Key. */
 export const useRemoveItemFromCalendar = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeItemFromCalendar>>, TError,RemoveItemFromCalendarMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeItemFromCalendar>>, TError,RemoveItemFromCalendarMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof removeItemFromCalendar>>,
         TError,
         RemoveItemFromCalendarMutationVariables,
         TContext
       > => {
-      return useMutation(getRemoveItemFromCalendarMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getRemoveItemFromCalendarMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getInviteParticipantUrl = (id: string,
     params: InviteParticipantParams,) => {
@@ -3125,7 +3272,7 @@ export const inviteParticipant = async (id: string,
 export const getInviteParticipantMutationKey = () => ['inviteParticipant'] as const;
 
 export const getInviteParticipantMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof inviteParticipant>>, TError,InviteParticipantMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof inviteParticipant>>, TError,InviteParticipantMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof inviteParticipant>>, TError,InviteParticipantMutationVariables, TContext> => {
 
 const mutationKey = getInviteParticipantMutationKey();
@@ -3144,12 +3291,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  inviteParticipant(id,params,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof inviteParticipant>>, variables: InviteParticipantMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type InviteParticipantMutationResult = NonNullable<Awaited<ReturnType<typeof inviteParticipant>>>
 
@@ -3158,14 +3310,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Invite a contact (must be a Contact id). role = chair|req-participant|opt-participant|non-participant (or the enum name); default req-participant, anything else 400s. A contact already invited is a no-op. Inviting to an item that had already ended (at occurredAt, else now) also confirms attendance, stamped at the item's end. Offline clients pass ?occurredAt= + Idempotency-Key for replay-safe delivery. */
 export const useInviteParticipant = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof inviteParticipant>>, TError,InviteParticipantMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof inviteParticipant>>, TError,InviteParticipantMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof inviteParticipant>>,
         TError,
         InviteParticipantMutationVariables,
         TContext
       > => {
-      return useMutation(getInviteParticipantMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getInviteParticipantMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getRemoveParticipantByContactUrl = (id: string,
     params: RemoveParticipantByContactParams,) => {
@@ -3205,7 +3358,7 @@ export const removeParticipantByContact = async (id: string,
 export const getRemoveParticipantByContactMutationKey = () => ['removeParticipantByContact'] as const;
 
 export const getRemoveParticipantByContactMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeParticipantByContact>>, TError,RemoveParticipantByContactMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeParticipantByContact>>, TError,RemoveParticipantByContactMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof removeParticipantByContact>>, TError,RemoveParticipantByContactMutationVariables, TContext> => {
 
 const mutationKey = getRemoveParticipantByContactMutationKey();
@@ -3224,12 +3377,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  removeParticipantByContact(id,params,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof removeParticipantByContact>>, variables: RemoveParticipantByContactMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type RemoveParticipantByContactMutationResult = NonNullable<Awaited<ReturnType<typeof removeParticipantByContact>>>
 
@@ -3238,14 +3396,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Remove a contact from the item — every participation it holds; a contact holding none is a no-op. For clients that never learned the participation id. */
 export const useRemoveParticipantByContact = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeParticipantByContact>>, TError,RemoveParticipantByContactMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeParticipantByContact>>, TError,RemoveParticipantByContactMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof removeParticipantByContact>>,
         TError,
         RemoveParticipantByContactMutationVariables,
         TContext
       > => {
-      return useMutation(getRemoveParticipantByContactMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getRemoveParticipantByContactMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getRespondToInvitationUrl = (id: string,
     participationId: string,
@@ -3287,7 +3446,7 @@ export const respondToInvitation = async (id: string,
 export const getRespondToInvitationMutationKey = () => ['respondToInvitation'] as const;
 
 export const getRespondToInvitationMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof respondToInvitation>>, TError,RespondToInvitationMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof respondToInvitation>>, TError,RespondToInvitationMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof respondToInvitation>>, TError,RespondToInvitationMutationVariables, TContext> => {
 
 const mutationKey = getRespondToInvitationMutationKey();
@@ -3306,12 +3465,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  respondToInvitation(id,participationId,params,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof respondToInvitation>>, variables: RespondToInvitationMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type RespondToInvitationMutationResult = NonNullable<Awaited<ReturnType<typeof respondToInvitation>>>
 
@@ -3320,14 +3484,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Record an RSVP. status = needs-action|accepted|declined|tentative|delegated (or the enum name); required, anything else 400s. The current RSVP again is a no-op. Offline clients pass ?occurredAt= + Idempotency-Key for replay-safe delivery. */
 export const useRespondToInvitation = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof respondToInvitation>>, TError,RespondToInvitationMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof respondToInvitation>>, TError,RespondToInvitationMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof respondToInvitation>>,
         TError,
         RespondToInvitationMutationVariables,
         TContext
       > => {
-      return useMutation(getRespondToInvitationMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getRespondToInvitationMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getConfirmAttendanceUrl = (id: string,
     participationId: string,
@@ -3369,7 +3534,7 @@ export const confirmAttendance = async (id: string,
 export const getConfirmAttendanceMutationKey = () => ['confirmAttendance'] as const;
 
 export const getConfirmAttendanceMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmAttendance>>, TError,ConfirmAttendanceMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmAttendance>>, TError,ConfirmAttendanceMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof confirmAttendance>>, TError,ConfirmAttendanceMutationVariables, TContext> => {
 
 const mutationKey = getConfirmAttendanceMutationKey();
@@ -3388,12 +3553,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  confirmAttendance(id,participationId,params,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof confirmAttendance>>, variables: ConfirmAttendanceMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type ConfirmAttendanceMutationResult = NonNullable<Awaited<ReturnType<typeof confirmAttendance>>>
 
@@ -3402,14 +3572,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Confirm attendance; already confirmed is a no-op. Offline clients pass ?occurredAt= + Idempotency-Key for replay-safe delivery. */
 export const useConfirmAttendance = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmAttendance>>, TError,ConfirmAttendanceMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmAttendance>>, TError,ConfirmAttendanceMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof confirmAttendance>>,
         TError,
         ConfirmAttendanceMutationVariables,
         TContext
       > => {
-      return useMutation(getConfirmAttendanceMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getConfirmAttendanceMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getLeaveItemUrl = (id: string,
     participationId: string,
@@ -3451,7 +3622,7 @@ export const leaveItem = async (id: string,
 export const getLeaveItemMutationKey = () => ['leaveItem'] as const;
 
 export const getLeaveItemMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof leaveItem>>, TError,LeaveItemMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof leaveItem>>, TError,LeaveItemMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof leaveItem>>, TError,LeaveItemMutationVariables, TContext> => {
 
 const mutationKey = getLeaveItemMutationKey();
@@ -3470,12 +3641,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  leaveItem(id,participationId,params,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof leaveItem>>, variables: LeaveItemMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type LeaveItemMutationResult = NonNullable<Awaited<ReturnType<typeof leaveItem>>>
 
@@ -3484,14 +3660,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Record that the participant left; already left is a no-op. Offline clients pass ?occurredAt= + Idempotency-Key for replay-safe delivery. */
 export const useLeaveItem = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof leaveItem>>, TError,LeaveItemMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof leaveItem>>, TError,LeaveItemMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof leaveItem>>,
         TError,
         LeaveItemMutationVariables,
         TContext
       > => {
-      return useMutation(getLeaveItemMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getLeaveItemMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getSetParticipantReminderUrl = (id: string,
     participationId: string,
@@ -3533,7 +3710,7 @@ export const setParticipantReminder = async (id: string,
 export const getSetParticipantReminderMutationKey = () => ['setParticipantReminder'] as const;
 
 export const getSetParticipantReminderMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setParticipantReminder>>, TError,SetParticipantReminderMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setParticipantReminder>>, TError,SetParticipantReminderMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof setParticipantReminder>>, TError,SetParticipantReminderMutationVariables, TContext> => {
 
 const mutationKey = getSetParticipantReminderMutationKey();
@@ -3552,12 +3729,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  setParticipantReminder(id,participationId,params,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof setParticipantReminder>>, variables: SetParticipantReminderMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type SetParticipantReminderMutationResult = NonNullable<Awaited<ReturnType<typeof setParticipantReminder>>>
 
@@ -3566,14 +3748,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Set this participant's own reminder for the item, delivered on their device. mode = Default|Off|Before; required, anything else 400s. minutesBefore (0..40320) is required for Before and rejected otherwise. Last writer wins per participation on occurredAt. Offline clients pass ?occurredAt= + Idempotency-Key for replay-safe delivery. */
 export const useSetParticipantReminder = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setParticipantReminder>>, TError,SetParticipantReminderMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setParticipantReminder>>, TError,SetParticipantReminderMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof setParticipantReminder>>,
         TError,
         SetParticipantReminderMutationVariables,
         TContext
       > => {
-      return useMutation(getSetParticipantReminderMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getSetParticipantReminderMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getRemoveParticipantUrl = (id: string,
     participationId: string,) => {
@@ -3606,7 +3789,7 @@ export const removeParticipant = async (id: string,
 export const getRemoveParticipantMutationKey = () => ['removeParticipant'] as const;
 
 export const getRemoveParticipantMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeParticipant>>, TError,RemoveParticipantMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeParticipant>>, TError,RemoveParticipantMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof removeParticipant>>, TError,RemoveParticipantMutationVariables, TContext> => {
 
 const mutationKey = getRemoveParticipantMutationKey();
@@ -3625,12 +3808,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  removeParticipant(id,participationId,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof removeParticipant>>, variables: RemoveParticipantMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [['api','contacts'], getGetPlaceUsageQueryKey(), getGetParticipationSummaryQueryKey(), getListContainersQueryKey(), ['api','calendars'], ['api','calendars'], getSearchItemsQueryKey(), ['api','items'], ['api','items'], getListRelationEdgesQueryKey(), getGetHotspotsQueryKey(), ['api','calendars'], getGetSyncItemsQueryKey(), getGetChangesQueryKey(), getGetSyncCalendarsQueryKey(), getGetSyncSubscribedEventsQueryKey(), getGetSyncHolidaysQueryKey(), getGetSyncContainersQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type RemoveParticipantMutationResult = NonNullable<Awaited<ReturnType<typeof removeParticipant>>>
 
@@ -3639,14 +3827,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Remove an attendee. Pass Idempotency-Key so a redelivered removal succeeds rather than 404s. */
 export const useRemoveParticipant = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeParticipant>>, TError,RemoveParticipantMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeParticipant>>, TError,RemoveParticipantMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof removeParticipant>>,
         TError,
         RemoveParticipantMutationVariables,
         TContext
       > => {
-      return useMutation(getRemoveParticipantMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getRemoveParticipantMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getGetSyncItemsUrl = (params?: GetSyncItemsParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -3683,7 +3872,7 @@ export const getSyncItems = async (params?: GetSyncItemsParams, options?: Parame
 
 export const getGetSyncItemsQueryKey = (params?: GetSyncItemsParams,) => {
     return [
-    `/api/sync/items`, ...(params ? [params] : [])
+    'api','sync','items', ...(params ? [params] : [])
     ] as const;
     }
 
@@ -3790,7 +3979,7 @@ export const getChanges = async (params?: GetChangesParams, options?: Parameters
 
 export const getGetChangesQueryKey = (params?: GetChangesParams,) => {
     return [
-    `/api/sync/changes`, ...(params ? [params] : [])
+    'api','sync','changes', ...(params ? [params] : [])
     ] as const;
     }
 
@@ -3890,7 +4079,7 @@ export const getSyncCalendars = async ( options?: Parameters<typeof apiRequest>[
 
 export const getGetSyncCalendarsQueryKey = () => {
     return [
-    `/api/sync/calendars`
+    'api','sync','calendars'
     ] as const;
     }
 
@@ -3990,7 +4179,7 @@ export const getSyncSubscribedEvents = async ( options?: Parameters<typeof apiRe
 
 export const getGetSyncSubscribedEventsQueryKey = () => {
     return [
-    `/api/sync/subscribed-events`
+    'api','sync','subscribed-events'
     ] as const;
     }
 
@@ -4090,7 +4279,7 @@ export const getSyncHolidays = async ( options?: Parameters<typeof apiRequest>[1
 
 export const getGetSyncHolidaysQueryKey = () => {
     return [
-    `/api/sync/holidays`
+    'api','sync','holidays'
     ] as const;
     }
 
@@ -4190,7 +4379,7 @@ export const getSyncContainers = async ( options?: Parameters<typeof apiRequest>
 
 export const getGetSyncContainersQueryKey = () => {
     return [
-    `/api/sync/containers`
+    'api','sync','containers'
     ] as const;
     }
 

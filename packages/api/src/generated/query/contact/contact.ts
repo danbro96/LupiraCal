@@ -5,14 +5,17 @@
  * OpenAPI spec version: v1
  */
 import {
+  matchQuery,
   useMutation,
-  useQuery
+  useQuery,
+  useQueryClient
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
   MutationFunction,
+  MutationFunctionContext,
   QueryClient,
   QueryFunction,
   QueryKey,
@@ -77,7 +80,7 @@ import type {
   UpdateAddressBookRequest
 } from '../../models';
 
-import { apiRequest } from '../../../transport';
+import { apiRequest } from '@danbro96/lupira-http/transport';
 
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
@@ -147,7 +150,7 @@ export const getMe = async ( options?: Parameters<typeof apiRequest>[1]): Promis
 
 export const getGetMeQueryKey = () => {
     return [
-    `/contact-api/me`
+    'contact-api','me'
     ] as const;
     }
 
@@ -248,7 +251,7 @@ export const contactBootstrapMe = async ( options?: Parameters<typeof apiRequest
 export const getContactBootstrapMeMutationKey = () => ['contactBootstrapMe'] as const;
 
 export const getContactBootstrapMeMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contactBootstrapMe>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contactBootstrapMe>>, TError,void, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof contactBootstrapMe>>, TError,void, TContext> => {
 
 const mutationKey = getContactBootstrapMeMutationKey();
@@ -267,12 +270,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  contactBootstrapMe(requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof contactBootstrapMe>>, variables: void, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type ContactBootstrapMeMutationResult = NonNullable<Awaited<ReturnType<typeof contactBootstrapMe>>>
 
@@ -281,14 +289,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Idempotently ensure the caller has a personal address book and a linked contact of its own (one carrying the login email in a readable book, else a new one in the personal book); returns all accessible books. */
 export const useContactBootstrapMe = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contactBootstrapMe>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contactBootstrapMe>>, TError,void, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contactBootstrapMe>>,
         TError,
         void,
         TContext
       > => {
-      return useMutation(getContactBootstrapMeMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getContactBootstrapMeMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getSetMyContactUrl = () => {
 
@@ -319,7 +328,7 @@ export const setMyContact = async (setMyContactRequest: SetMyContactRequest, opt
 export const getSetMyContactMutationKey = () => ['setMyContact'] as const;
 
 export const getSetMyContactMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setMyContact>>, TError,SetMyContactMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setMyContact>>, TError,SetMyContactMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof setMyContact>>, TError,SetMyContactMutationVariables, TContext> => {
 
 const mutationKey = getSetMyContactMutationKey();
@@ -338,12 +347,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  setMyContact(data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof setMyContact>>, variables: SetMyContactMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type SetMyContactMutationResult = NonNullable<Awaited<ReturnType<typeof setMyContact>>>
     export type SetMyContactMutationBody = SetMyContactRequest
@@ -352,14 +366,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Link the caller's identity to its own contact ("this card is me") — the default focus for contact circles. */
 export const useSetMyContact = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setMyContact>>, TError,SetMyContactMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setMyContact>>, TError,SetMyContactMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof setMyContact>>,
         TError,
         SetMyContactMutationVariables,
         TContext
       > => {
-      return useMutation(getSetMyContactMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getSetMyContactMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getListAddressBooksUrl = () => {
 
@@ -389,7 +404,7 @@ export const listAddressBooks = async ( options?: Parameters<typeof apiRequest>[
 
 export const getListAddressBooksQueryKey = () => {
     return [
-    `/contact-api/address-books`
+    'contact-api','address-books'
     ] as const;
     }
 
@@ -490,7 +505,7 @@ export const createAddressBook = async (createAddressBookRequest: CreateAddressB
 export const getCreateAddressBookMutationKey = () => ['createAddressBook'] as const;
 
 export const getCreateAddressBookMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAddressBook>>, TError,CreateAddressBookMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAddressBook>>, TError,CreateAddressBookMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createAddressBook>>, TError,CreateAddressBookMutationVariables, TContext> => {
 
 const mutationKey = getCreateAddressBookMutationKey();
@@ -509,12 +524,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  createAddressBook(data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof createAddressBook>>, variables: CreateAddressBookMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type CreateAddressBookMutationResult = NonNullable<Awaited<ReturnType<typeof createAddressBook>>>
     export type CreateAddressBookMutationBody = CreateAddressBookRequest
@@ -523,14 +543,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Create an address book; the caller becomes its owner. */
 export const useCreateAddressBook = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAddressBook>>, TError,CreateAddressBookMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAddressBook>>, TError,CreateAddressBookMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createAddressBook>>,
         TError,
         CreateAddressBookMutationVariables,
         TContext
       > => {
-      return useMutation(getCreateAddressBookMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getCreateAddressBookMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getUpdateAddressBookUrl = (addressBookId: string,) => {
 
@@ -562,7 +583,7 @@ export const updateAddressBook = async (addressBookId: string,
 export const getUpdateAddressBookMutationKey = () => ['updateAddressBook'] as const;
 
 export const getUpdateAddressBookMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAddressBook>>, TError,UpdateAddressBookMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAddressBook>>, TError,UpdateAddressBookMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateAddressBook>>, TError,UpdateAddressBookMutationVariables, TContext> => {
 
 const mutationKey = getUpdateAddressBookMutationKey();
@@ -581,12 +602,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  updateAddressBook(addressBookId,data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof updateAddressBook>>, variables: UpdateAddressBookMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type UpdateAddressBookMutationResult = NonNullable<Awaited<ReturnType<typeof updateAddressBook>>>
     export type UpdateAddressBookMutationBody = UpdateAddressBookRequest
@@ -595,14 +621,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Rename an address book or change its display name (owner only; merge — omitted fields are kept). */
 export const useUpdateAddressBook = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAddressBook>>, TError,UpdateAddressBookMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAddressBook>>, TError,UpdateAddressBookMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateAddressBook>>,
         TError,
         UpdateAddressBookMutationVariables,
         TContext
       > => {
-      return useMutation(getUpdateAddressBookMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getUpdateAddressBookMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getDeleteAddressBookUrl = (addressBookId: string,) => {
 
@@ -633,7 +660,7 @@ export const deleteAddressBook = async (addressBookId: string, options?: Paramet
 export const getDeleteAddressBookMutationKey = () => ['deleteAddressBook'] as const;
 
 export const getDeleteAddressBookMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAddressBook>>, TError,DeleteAddressBookMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAddressBook>>, TError,DeleteAddressBookMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof deleteAddressBook>>, TError,DeleteAddressBookMutationVariables, TContext> => {
 
 const mutationKey = getDeleteAddressBookMutationKey();
@@ -652,12 +679,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  deleteAddressBook(addressBookId,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof deleteAddressBook>>, variables: DeleteAddressBookMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type DeleteAddressBookMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAddressBook>>>
 
@@ -666,14 +698,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Delete an empty address book (owner only). 409 if it still holds contacts or groups, or is the personal book. */
 export const useDeleteAddressBook = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAddressBook>>, TError,DeleteAddressBookMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAddressBook>>, TError,DeleteAddressBookMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof deleteAddressBook>>,
         TError,
         DeleteAddressBookMutationVariables,
         TContext
       > => {
-      return useMutation(getDeleteAddressBookMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getDeleteAddressBookMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getListAddressBookOwnersUrl = (addressBookId: string,) => {
 
@@ -703,7 +736,7 @@ export const listAddressBookOwners = async (addressBookId: string, options?: Par
 
 export const getListAddressBookOwnersQueryKey = (addressBookId: string,) => {
     return [
-    `/contact-api/address-books/${addressBookId}/owners`
+    'contact-api','address-books',addressBookId,'owners'
     ] as const;
     }
 
@@ -805,7 +838,7 @@ export const grantAddressBookOwner = async (addressBookId: string,
 export const getGrantAddressBookOwnerMutationKey = () => ['grantAddressBookOwner'] as const;
 
 export const getGrantAddressBookOwnerMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof grantAddressBookOwner>>, TError,GrantAddressBookOwnerMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof grantAddressBookOwner>>, TError,GrantAddressBookOwnerMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof grantAddressBookOwner>>, TError,GrantAddressBookOwnerMutationVariables, TContext> => {
 
 const mutationKey = getGrantAddressBookOwnerMutationKey();
@@ -824,12 +857,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  grantAddressBookOwner(addressBookId,data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof grantAddressBookOwner>>, variables: GrantAddressBookOwnerMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type GrantAddressBookOwnerMutationResult = NonNullable<Awaited<ReturnType<typeof grantAddressBookOwner>>>
     export type GrantAddressBookOwnerMutationBody = GrantOwnerRequest
@@ -838,14 +876,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Grant a member access to an address book (access = owner|read-write|read; default owner). */
 export const useGrantAddressBookOwner = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof grantAddressBookOwner>>, TError,GrantAddressBookOwnerMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof grantAddressBookOwner>>, TError,GrantAddressBookOwnerMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof grantAddressBookOwner>>,
         TError,
         GrantAddressBookOwnerMutationVariables,
         TContext
       > => {
-      return useMutation(getGrantAddressBookOwnerMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getGrantAddressBookOwnerMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getRevokeAddressBookOwnerUrl = (addressBookId: string,
     params: RevokeAddressBookOwnerParams,) => {
@@ -885,7 +924,7 @@ export const revokeAddressBookOwner = async (addressBookId: string,
 export const getRevokeAddressBookOwnerMutationKey = () => ['revokeAddressBookOwner'] as const;
 
 export const getRevokeAddressBookOwnerMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeAddressBookOwner>>, TError,RevokeAddressBookOwnerMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeAddressBookOwner>>, TError,RevokeAddressBookOwnerMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof revokeAddressBookOwner>>, TError,RevokeAddressBookOwnerMutationVariables, TContext> => {
 
 const mutationKey = getRevokeAddressBookOwnerMutationKey();
@@ -904,12 +943,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  revokeAddressBookOwner(addressBookId,params,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof revokeAddressBookOwner>>, variables: RevokeAddressBookOwnerMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type RevokeAddressBookOwnerMutationResult = NonNullable<Awaited<ReturnType<typeof revokeAddressBookOwner>>>
 
@@ -918,14 +962,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Revoke a member's access to an address book (by email). 409 if it would remove the last owner. */
 export const useRevokeAddressBookOwner = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeAddressBookOwner>>, TError,RevokeAddressBookOwnerMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeAddressBookOwner>>, TError,RevokeAddressBookOwnerMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof revokeAddressBookOwner>>,
         TError,
         RevokeAddressBookOwnerMutationVariables,
         TContext
       > => {
-      return useMutation(getRevokeAddressBookOwnerMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getRevokeAddressBookOwnerMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getSearchContactsUrl = (params?: SearchContactsParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -962,7 +1007,7 @@ export const searchContacts = async (params?: SearchContactsParams, options?: Pa
 
 export const getSearchContactsQueryKey = (params?: SearchContactsParams,) => {
     return [
-    `/contact-api/contacts`, ...(params ? [params] : [])
+    'contact-api','contacts', ...(params ? [params] : [])
     ] as const;
     }
 
@@ -1063,7 +1108,7 @@ export const createContact = async (createContactRequest: CreateContactRequest, 
 export const getCreateContactMutationKey = () => ['createContact'] as const;
 
 export const getCreateContactMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createContact>>, TError,CreateContactMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createContact>>, TError,CreateContactMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createContact>>, TError,CreateContactMutationVariables, TContext> => {
 
 const mutationKey = getCreateContactMutationKey();
@@ -1082,12 +1127,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  createContact(data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof createContact>>, variables: CreateContactMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type CreateContactMutationResult = NonNullable<Awaited<ReturnType<typeof createContact>>>
     export type CreateContactMutationBody = CreateContactRequest
@@ -1096,14 +1146,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Create a contact. */
 export const useCreateContact = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createContact>>, TError,CreateContactMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createContact>>, TError,CreateContactMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createContact>>,
         TError,
         CreateContactMutationVariables,
         TContext
       > => {
-      return useMutation(getCreateContactMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getCreateContactMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getReadContactDraftsUrl = () => {
 
@@ -1134,7 +1185,7 @@ export const readContactDrafts = async (readContactDraftsBody: string, options?:
 export const getReadContactDraftsMutationKey = () => ['readContactDrafts'] as const;
 
 export const getReadContactDraftsMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof readContactDrafts>>, TError,ReadContactDraftsMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof readContactDrafts>>, TError,ReadContactDraftsMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof readContactDrafts>>, TError,ReadContactDraftsMutationVariables, TContext> => {
 
 const mutationKey = getReadContactDraftsMutationKey();
@@ -1153,12 +1204,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  readContactDrafts(data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof readContactDrafts>>, variables: ReadContactDraftsMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type ReadContactDraftsMutationResult = NonNullable<Awaited<ReturnType<typeof readContactDrafts>>>
     export type ReadContactDraftsMutationBody = string
@@ -1167,14 +1223,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Reads a contacts file into contact drafts without saving them. The body is the file as shared from a phone (one or more contacts, max 5 MB). Each draft maps onto the create request; send its sourceKey along so importing the same file again creates nothing new. */
 export const useReadContactDrafts = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof readContactDrafts>>, TError,ReadContactDraftsMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof readContactDrafts>>, TError,ReadContactDraftsMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof readContactDrafts>>,
         TError,
         ReadContactDraftsMutationVariables,
         TContext
       > => {
-      return useMutation(getReadContactDraftsMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getReadContactDraftsMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getGetContactUrl = (id: string,) => {
 
@@ -1204,7 +1261,7 @@ export const getContact = async (id: string, options?: Parameters<typeof apiRequ
 
 export const getGetContactQueryKey = (id: string,) => {
     return [
-    `/contact-api/contacts/${id}`
+    'contact-api','contacts',id
     ] as const;
     }
 
@@ -1306,7 +1363,7 @@ export const reviseContact = async (id: string,
 export const getReviseContactMutationKey = () => ['reviseContact'] as const;
 
 export const getReviseContactMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviseContact>>, TError,ReviseContactMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviseContact>>, TError,ReviseContactMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof reviseContact>>, TError,ReviseContactMutationVariables, TContext> => {
 
 const mutationKey = getReviseContactMutationKey();
@@ -1325,12 +1382,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  reviseContact(id,data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof reviseContact>>, variables: ReviseContactMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type ReviseContactMutationResult = NonNullable<Awaited<ReturnType<typeof reviseContact>>>
     export type ReviseContactMutationBody = ReviseContactRequest
@@ -1339,14 +1401,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Update a contact (merge — provided fields overwrite/append, unmentioned fields are kept). */
 export const useReviseContact = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviseContact>>, TError,ReviseContactMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviseContact>>, TError,ReviseContactMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof reviseContact>>,
         TError,
         ReviseContactMutationVariables,
         TContext
       > => {
-      return useMutation(getReviseContactMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getReviseContactMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getDeleteContactUrl = (id: string,) => {
 
@@ -1377,7 +1440,7 @@ export const deleteContact = async (id: string, options?: Parameters<typeof apiR
 export const getDeleteContactMutationKey = () => ['deleteContact'] as const;
 
 export const getDeleteContactMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteContact>>, TError,DeleteContactMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteContact>>, TError,DeleteContactMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof deleteContact>>, TError,DeleteContactMutationVariables, TContext> => {
 
 const mutationKey = getDeleteContactMutationKey();
@@ -1396,12 +1459,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  deleteContact(id,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof deleteContact>>, variables: DeleteContactMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type DeleteContactMutationResult = NonNullable<Awaited<ReturnType<typeof deleteContact>>>
 
@@ -1410,14 +1478,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Delete a contact (soft delete + tombstone). 409 if it is a member's own contact. */
 export const useDeleteContact = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteContact>>, TError,DeleteContactMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteContact>>, TError,DeleteContactMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof deleteContact>>,
         TError,
         DeleteContactMutationVariables,
         TContext
       > => {
-      return useMutation(getDeleteContactMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getDeleteContactMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getMoveContactUrl = (id: string,) => {
 
@@ -1449,7 +1518,7 @@ export const moveContact = async (id: string,
 export const getMoveContactMutationKey = () => ['moveContact'] as const;
 
 export const getMoveContactMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof moveContact>>, TError,MoveContactMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof moveContact>>, TError,MoveContactMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof moveContact>>, TError,MoveContactMutationVariables, TContext> => {
 
 const mutationKey = getMoveContactMutationKey();
@@ -1468,12 +1537,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  moveContact(id,data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof moveContact>>, variables: MoveContactMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type MoveContactMutationResult = NonNullable<Awaited<ReturnType<typeof moveContact>>>
     export type MoveContactMutationBody = MoveContactRequest
@@ -1482,14 +1556,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Move a contact to another address book, keeping its id (so relations, group memberships and links to it survive), content and ETag. Needs write access to both books; moving it to its current book is a no-op. The sync feed reports it deleted to readers of the old book and changed to readers of the new one. */
 export const useMoveContact = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof moveContact>>, TError,MoveContactMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof moveContact>>, TError,MoveContactMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof moveContact>>,
         TError,
         MoveContactMutationVariables,
         TContext
       > => {
-      return useMutation(getMoveContactMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getMoveContactMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getGetContactCirclesUrl = (params?: GetContactCirclesParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -1526,7 +1601,7 @@ export const getContactCircles = async (params?: GetContactCirclesParams, option
 
 export const getGetContactCirclesQueryKey = (params?: GetContactCirclesParams,) => {
     return [
-    `/contact-api/contacts/circles`, ...(params ? [params] : [])
+    'contact-api','contacts','circles', ...(params ? [params] : [])
     ] as const;
     }
 
@@ -1628,7 +1703,7 @@ export const markContactDeceased = async (id: string,
 export const getMarkContactDeceasedMutationKey = () => ['markContactDeceased'] as const;
 
 export const getMarkContactDeceasedMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markContactDeceased>>, TError,MarkContactDeceasedMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markContactDeceased>>, TError,MarkContactDeceasedMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof markContactDeceased>>, TError,MarkContactDeceasedMutationVariables, TContext> => {
 
 const mutationKey = getMarkContactDeceasedMutationKey();
@@ -1647,12 +1722,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  markContactDeceased(id,data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof markContactDeceased>>, variables: MarkContactDeceasedMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type MarkContactDeceasedMutationResult = NonNullable<Awaited<ReturnType<typeof markContactDeceased>>>
     export type MarkContactDeceasedMutationBody = SetDeceasedRequest
@@ -1661,14 +1741,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Mark a contact as deceased (idempotent; the date may be unknown). Deceased contacts stay in the kinship graph — death is not deletion. */
 export const useMarkContactDeceased = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markContactDeceased>>, TError,MarkContactDeceasedMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markContactDeceased>>, TError,MarkContactDeceasedMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof markContactDeceased>>,
         TError,
         MarkContactDeceasedMutationVariables,
         TContext
       > => {
-      return useMutation(getMarkContactDeceasedMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getMarkContactDeceasedMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getClearContactDeceasedUrl = (id: string,
     params?: ClearContactDeceasedParams,) => {
@@ -1708,7 +1789,7 @@ export const clearContactDeceased = async (id: string,
 export const getClearContactDeceasedMutationKey = () => ['clearContactDeceased'] as const;
 
 export const getClearContactDeceasedMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof clearContactDeceased>>, TError,ClearContactDeceasedMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof clearContactDeceased>>, TError,ClearContactDeceasedMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof clearContactDeceased>>, TError,ClearContactDeceasedMutationVariables, TContext> => {
 
 const mutationKey = getClearContactDeceasedMutationKey();
@@ -1727,12 +1808,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  clearContactDeceased(id,params,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof clearContactDeceased>>, variables: ClearContactDeceasedMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type ClearContactDeceasedMutationResult = NonNullable<Awaited<ReturnType<typeof clearContactDeceased>>>
 
@@ -1741,14 +1827,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Undo a deceased marking recorded in error — the only way to clear it. */
 export const useClearContactDeceased = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof clearContactDeceased>>, TError,ClearContactDeceasedMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof clearContactDeceased>>, TError,ClearContactDeceasedMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof clearContactDeceased>>,
         TError,
         ClearContactDeceasedMutationVariables,
         TContext
       > => {
-      return useMutation(getClearContactDeceasedMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getClearContactDeceasedMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getSetContactProfilesUrl = (id: string,) => {
 
@@ -1780,7 +1867,7 @@ export const setContactProfiles = async (id: string,
 export const getSetContactProfilesMutationKey = () => ['setContactProfiles'] as const;
 
 export const getSetContactProfilesMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setContactProfiles>>, TError,SetContactProfilesMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setContactProfiles>>, TError,SetContactProfilesMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof setContactProfiles>>, TError,SetContactProfilesMutationVariables, TContext> => {
 
 const mutationKey = getSetContactProfilesMutationKey();
@@ -1799,12 +1886,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  setContactProfiles(id,data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof setContactProfiles>>, variables: SetContactProfilesMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type SetContactProfilesMutationResult = NonNullable<Awaited<ReturnType<typeof setContactProfiles>>>
     export type SetContactProfilesMutationBody = SetContactProfilesRequest
@@ -1813,14 +1905,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Replace the contact's social/IM handles wholesale. Service names are canonicalized; well-known services (telegram, messenger, whatsapp…) get the profile URL derived from the handle. At most one preferred handle per service. */
 export const useSetContactProfiles = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setContactProfiles>>, TError,SetContactProfilesMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setContactProfiles>>, TError,SetContactProfilesMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof setContactProfiles>>,
         TError,
         SetContactProfilesMutationVariables,
         TContext
       > => {
-      return useMutation(getSetContactProfilesMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getSetContactProfilesMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getSetEmergencyContactsUrl = (id: string,) => {
 
@@ -1852,7 +1945,7 @@ export const setEmergencyContacts = async (id: string,
 export const getSetEmergencyContactsMutationKey = () => ['setEmergencyContacts'] as const;
 
 export const getSetEmergencyContactsMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setEmergencyContacts>>, TError,SetEmergencyContactsMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setEmergencyContacts>>, TError,SetEmergencyContactsMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof setEmergencyContacts>>, TError,SetEmergencyContactsMutationVariables, TContext> => {
 
 const mutationKey = getSetEmergencyContactsMutationKey();
@@ -1871,12 +1964,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  setEmergencyContacts(id,data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof setEmergencyContacts>>, variables: SetEmergencyContactsMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type SetEmergencyContactsMutationResult = NonNullable<Awaited<ReturnType<typeof setEmergencyContacts>>>
     export type SetEmergencyContactsMutationBody = SetEmergencyContactsRequest
@@ -1885,14 +1983,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Replace the contact's emergency-contact designation wholesale (order = priority, empty clears). A designation, not a relation kind — your emergency contact is usually also a spouse or friend. */
 export const useSetEmergencyContacts = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setEmergencyContacts>>, TError,SetEmergencyContactsMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setEmergencyContacts>>, TError,SetEmergencyContactsMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof setEmergencyContacts>>,
         TError,
         SetEmergencyContactsMutationVariables,
         TContext
       > => {
-      return useMutation(getSetEmergencyContactsMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getSetEmergencyContactsMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getSetContactChannelsUrl = (id: string,) => {
 
@@ -1924,7 +2023,7 @@ export const setContactChannels = async (id: string,
 export const getSetContactChannelsMutationKey = () => ['setContactChannels'] as const;
 
 export const getSetContactChannelsMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setContactChannels>>, TError,SetContactChannelsMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setContactChannels>>, TError,SetContactChannelsMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof setContactChannels>>, TError,SetContactChannelsMutationVariables, TContext> => {
 
 const mutationKey = getSetContactChannelsMutationKey();
@@ -1943,12 +2042,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  setContactChannels(id,data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof setContactChannels>>, variables: SetContactChannelsMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type SetContactChannelsMutationResult = NonNullable<Awaited<ReturnType<typeof setContactChannels>>>
     export type SetContactChannelsMutationBody = SetContactChannelsRequest
@@ -1957,14 +2061,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Replace the contact's reach channels (emails + phones) wholesale (empty clears). Unlike the merge update, this can remove a channel; values are trimmed, type tokens lowercased, duplicates dropped, at most one preferred per medium. */
 export const useSetContactChannels = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setContactChannels>>, TError,SetContactChannelsMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setContactChannels>>, TError,SetContactChannelsMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof setContactChannels>>,
         TError,
         SetContactChannelsMutationVariables,
         TContext
       > => {
-      return useMutation(getSetContactChannelsMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getSetContactChannelsMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getSetContactTagsUrl = (id: string,) => {
 
@@ -1996,7 +2101,7 @@ export const setContactTags = async (id: string,
 export const getSetContactTagsMutationKey = () => ['setContactTags'] as const;
 
 export const getSetContactTagsMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setContactTags>>, TError,SetContactTagsMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setContactTags>>, TError,SetContactTagsMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof setContactTags>>, TError,SetContactTagsMutationVariables, TContext> => {
 
 const mutationKey = getSetContactTagsMutationKey();
@@ -2015,12 +2120,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  setContactTags(id,data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof setContactTags>>, variables: SetContactTagsMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type SetContactTagsMutationResult = NonNullable<Awaited<ReturnType<typeof setContactTags>>>
     export type SetContactTagsMutationBody = SetContactTagsRequest
@@ -2029,14 +2139,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Replace the contact's tags wholesale (empty clears). Unlike the merge update, this can remove a tag; entries are trimmed and de-duplicated case-insensitively. */
 export const useSetContactTags = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setContactTags>>, TError,SetContactTagsMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setContactTags>>, TError,SetContactTagsMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof setContactTags>>,
         TError,
         SetContactTagsMutationVariables,
         TContext
       > => {
-      return useMutation(getSetContactTagsMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getSetContactTagsMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getListContactRelationsUrl = (id: string,
     params?: ListContactRelationsParams,) => {
@@ -2076,7 +2187,7 @@ export const listContactRelations = async (id: string,
 export const getListContactRelationsQueryKey = (id: string,
     params?: ListContactRelationsParams,) => {
     return [
-    `/contact-api/contacts/${id}/relations`, ...(params ? [params] : [])
+    'contact-api','contacts',id,'relations', ...(params ? [params] : [])
     ] as const;
     }
 
@@ -2183,7 +2294,7 @@ export const addContactRelation = async (id: string,
 export const getAddContactRelationMutationKey = () => ['addContactRelation'] as const;
 
 export const getAddContactRelationMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addContactRelation>>, TError,AddContactRelationMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addContactRelation>>, TError,AddContactRelationMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof addContactRelation>>, TError,AddContactRelationMutationVariables, TContext> => {
 
 const mutationKey = getAddContactRelationMutationKey();
@@ -2202,12 +2313,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  addContactRelation(id,data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof addContactRelation>>, variables: AddContactRelationMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type AddContactRelationMutationResult = NonNullable<Awaited<ReturnType<typeof addContactRelation>>>
     export type AddContactRelationMutationBody = AddContactRelationRequest
@@ -2216,14 +2332,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Upsert a relationship from either side: 'toContactId is this contact's kind'. The label is this contact's own name for the other; since and note are shared. Re-adding revises it and revives an ended one. */
 export const useAddContactRelation = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addContactRelation>>, TError,AddContactRelationMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addContactRelation>>, TError,AddContactRelationMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof addContactRelation>>,
         TError,
         AddContactRelationMutationVariables,
         TContext
       > => {
-      return useMutation(getAddContactRelationMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getAddContactRelationMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getRemoveContactRelationUrl = (id: string,
     toContactId: string,
@@ -2265,7 +2382,7 @@ export const removeContactRelation = async (id: string,
 export const getRemoveContactRelationMutationKey = () => ['removeContactRelation'] as const;
 
 export const getRemoveContactRelationMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeContactRelation>>, TError,RemoveContactRelationMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeContactRelation>>, TError,RemoveContactRelationMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof removeContactRelation>>, TError,RemoveContactRelationMutationVariables, TContext> => {
 
 const mutationKey = getRemoveContactRelationMutationKey();
@@ -2284,12 +2401,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  removeContactRelation(id,toContactId,params,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof removeContactRelation>>, variables: RemoveContactRelationMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type RemoveContactRelationMutationResult = NonNullable<Awaited<ReturnType<typeof removeContactRelation>>>
 
@@ -2298,14 +2420,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Remove a relationship entered by mistake, from either side. A relationship that ran its course should be ended instead. */
 export const useRemoveContactRelation = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeContactRelation>>, TError,RemoveContactRelationMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeContactRelation>>, TError,RemoveContactRelationMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof removeContactRelation>>,
         TError,
         RemoveContactRelationMutationVariables,
         TContext
       > => {
-      return useMutation(getRemoveContactRelationMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getRemoveContactRelationMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getEndContactRelationUrl = (id: string,
     toContactId: string,) => {
@@ -2339,7 +2462,7 @@ export const endContactRelation = async (id: string,
 export const getEndContactRelationMutationKey = () => ['endContactRelation'] as const;
 
 export const getEndContactRelationMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof endContactRelation>>, TError,EndContactRelationMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof endContactRelation>>, TError,EndContactRelationMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof endContactRelation>>, TError,EndContactRelationMutationVariables, TContext> => {
 
 const mutationKey = getEndContactRelationMutationKey();
@@ -2358,12 +2481,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  endContactRelation(id,toContactId,data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof endContactRelation>>, variables: EndContactRelationMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type EndContactRelationMutationResult = NonNullable<Awaited<ReturnType<typeof endContactRelation>>>
     export type EndContactRelationMutationBody = EndContactRelationRequest
@@ -2372,14 +2500,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Mark a relationship as ended, from either side (ex-spouse, falling-out): it stays, flagged with an optional end date, and no longer asserts current kinship. Re-adding it revives it. */
 export const useEndContactRelation = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof endContactRelation>>, TError,EndContactRelationMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof endContactRelation>>, TError,EndContactRelationMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof endContactRelation>>,
         TError,
         EndContactRelationMutationVariables,
         TContext
       > => {
-      return useMutation(getEndContactRelationMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getEndContactRelationMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getListContactGroupsUrl = (addressBookId: string,) => {
 
@@ -2409,7 +2538,7 @@ export const listContactGroups = async (addressBookId: string, options?: Paramet
 
 export const getListContactGroupsQueryKey = (addressBookId: string,) => {
     return [
-    `/contact-api/address-books/${addressBookId}/groups`
+    'contact-api','address-books',addressBookId,'groups'
     ] as const;
     }
 
@@ -2519,7 +2648,7 @@ export const createContactGroup = async (addressBookId: string,
 export const getCreateContactGroupMutationKey = () => ['createContactGroup'] as const;
 
 export const getCreateContactGroupMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createContactGroup>>, TError,CreateContactGroupMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createContactGroup>>, TError,CreateContactGroupMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createContactGroup>>, TError,CreateContactGroupMutationVariables, TContext> => {
 
 const mutationKey = getCreateContactGroupMutationKey();
@@ -2538,12 +2667,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  createContactGroup(addressBookId,params,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof createContactGroup>>, variables: CreateContactGroupMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type CreateContactGroupMutationResult = NonNullable<Awaited<ReturnType<typeof createContactGroup>>>
 
@@ -2552,14 +2686,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Create a group. kind = group|organization (an employer is an organization-kind group). */
 export const useCreateContactGroup = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createContactGroup>>, TError,CreateContactGroupMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createContactGroup>>, TError,CreateContactGroupMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createContactGroup>>,
         TError,
         CreateContactGroupMutationVariables,
         TContext
       > => {
-      return useMutation(getCreateContactGroupMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getCreateContactGroupMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getRenameContactGroupUrl = (groupId: string,
     params: RenameContactGroupParams,) => {
@@ -2599,7 +2734,7 @@ export const renameContactGroup = async (groupId: string,
 export const getRenameContactGroupMutationKey = () => ['renameContactGroup'] as const;
 
 export const getRenameContactGroupMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof renameContactGroup>>, TError,RenameContactGroupMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof renameContactGroup>>, TError,RenameContactGroupMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof renameContactGroup>>, TError,RenameContactGroupMutationVariables, TContext> => {
 
 const mutationKey = getRenameContactGroupMutationKey();
@@ -2618,12 +2753,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  renameContactGroup(groupId,params,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof renameContactGroup>>, variables: RenameContactGroupMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type RenameContactGroupMutationResult = NonNullable<Awaited<ReturnType<typeof renameContactGroup>>>
 
@@ -2632,14 +2772,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Rename a group. */
 export const useRenameContactGroup = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof renameContactGroup>>, TError,RenameContactGroupMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof renameContactGroup>>, TError,RenameContactGroupMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof renameContactGroup>>,
         TError,
         RenameContactGroupMutationVariables,
         TContext
       > => {
-      return useMutation(getRenameContactGroupMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getRenameContactGroupMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getDeleteContactGroupUrl = (groupId: string,) => {
 
@@ -2670,7 +2811,7 @@ export const deleteContactGroup = async (groupId: string, options?: Parameters<t
 export const getDeleteContactGroupMutationKey = () => ['deleteContactGroup'] as const;
 
 export const getDeleteContactGroupMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteContactGroup>>, TError,DeleteContactGroupMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteContactGroup>>, TError,DeleteContactGroupMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof deleteContactGroup>>, TError,DeleteContactGroupMutationVariables, TContext> => {
 
 const mutationKey = getDeleteContactGroupMutationKey();
@@ -2689,12 +2830,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  deleteContactGroup(groupId,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof deleteContactGroup>>, variables: DeleteContactGroupMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type DeleteContactGroupMutationResult = NonNullable<Awaited<ReturnType<typeof deleteContactGroup>>>
 
@@ -2703,14 +2849,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Delete a group. */
 export const useDeleteContactGroup = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteContactGroup>>, TError,DeleteContactGroupMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteContactGroup>>, TError,DeleteContactGroupMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof deleteContactGroup>>,
         TError,
         DeleteContactGroupMutationVariables,
         TContext
       > => {
-      return useMutation(getDeleteContactGroupMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getDeleteContactGroupMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getAddContactGroupMemberUrl = (groupId: string,
     params: AddContactGroupMemberParams,) => {
@@ -2750,7 +2897,7 @@ export const addContactGroupMember = async (groupId: string,
 export const getAddContactGroupMemberMutationKey = () => ['addContactGroupMember'] as const;
 
 export const getAddContactGroupMemberMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addContactGroupMember>>, TError,AddContactGroupMemberMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addContactGroupMember>>, TError,AddContactGroupMemberMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof addContactGroupMember>>, TError,AddContactGroupMemberMutationVariables, TContext> => {
 
 const mutationKey = getAddContactGroupMemberMutationKey();
@@ -2769,12 +2916,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  addContactGroupMember(groupId,params,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof addContactGroupMember>>, variables: AddContactGroupMemberMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type AddContactGroupMemberMutationResult = NonNullable<Awaited<ReturnType<typeof addContactGroupMember>>>
 
@@ -2783,14 +2935,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Add a contact to a group; for an organization, role is the title held there (re-adding updates it). */
 export const useAddContactGroupMember = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addContactGroupMember>>, TError,AddContactGroupMemberMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addContactGroupMember>>, TError,AddContactGroupMemberMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof addContactGroupMember>>,
         TError,
         AddContactGroupMemberMutationVariables,
         TContext
       > => {
-      return useMutation(getAddContactGroupMemberMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getAddContactGroupMemberMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getRemoveContactGroupMemberUrl = (groupId: string,
     contactId: string,) => {
@@ -2823,7 +2976,7 @@ export const removeContactGroupMember = async (groupId: string,
 export const getRemoveContactGroupMemberMutationKey = () => ['removeContactGroupMember'] as const;
 
 export const getRemoveContactGroupMemberMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeContactGroupMember>>, TError,RemoveContactGroupMemberMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeContactGroupMember>>, TError,RemoveContactGroupMemberMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof removeContactGroupMember>>, TError,RemoveContactGroupMemberMutationVariables, TContext> => {
 
 const mutationKey = getRemoveContactGroupMemberMutationKey();
@@ -2842,12 +2995,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  removeContactGroupMember(groupId,contactId,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof removeContactGroupMember>>, variables: RemoveContactGroupMemberMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type RemoveContactGroupMemberMutationResult = NonNullable<Awaited<ReturnType<typeof removeContactGroupMember>>>
 
@@ -2856,14 +3014,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Remove a contact from a group. */
 export const useRemoveContactGroupMember = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeContactGroupMember>>, TError,RemoveContactGroupMemberMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeContactGroupMember>>, TError,RemoveContactGroupMemberMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof removeContactGroupMember>>,
         TError,
         RemoveContactGroupMemberMutationVariables,
         TContext
       > => {
-      return useMutation(getRemoveContactGroupMemberMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getRemoveContactGroupMemberMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getListRelationshipsUrl = () => {
 
@@ -2893,7 +3052,7 @@ export const listRelationships = async ( options?: Parameters<typeof apiRequest>
 
 export const getListRelationshipsQueryKey = () => {
     return [
-    `/contact-api/relationships`
+    'contact-api','relationships'
     ] as const;
     }
 
@@ -2993,7 +3152,7 @@ export const listContactResidencies = async (id: string, options?: Parameters<ty
 
 export const getListContactResidenciesQueryKey = (id: string,) => {
     return [
-    `/contact-api/contacts/${id}/residencies`
+    'contact-api','contacts',id,'residencies'
     ] as const;
     }
 
@@ -3095,7 +3254,7 @@ export const addResidency = async (id: string,
 export const getAddResidencyMutationKey = () => ['addResidency'] as const;
 
 export const getAddResidencyMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addResidency>>, TError,AddResidencyMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addResidency>>, TError,AddResidencyMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof addResidency>>, TError,AddResidencyMutationVariables, TContext> => {
 
 const mutationKey = getAddResidencyMutationKey();
@@ -3114,12 +3273,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  addResidency(id,data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof addResidency>>, variables: AddResidencyMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type AddResidencyMutationResult = NonNullable<Awaited<ReturnType<typeof addResidency>>>
     export type AddResidencyMutationBody = ResidencyRequest
@@ -3128,14 +3292,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Start a residency at a LupiraGeoApi place (resolve the address there first — no free text). Refused when it overlaps another of the contact's residencies at the same place. Repeating a create with the same sourceKey returns the same residency. */
 export const useAddResidency = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addResidency>>, TError,AddResidencyMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addResidency>>, TError,AddResidencyMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof addResidency>>,
         TError,
         AddResidencyMutationVariables,
         TContext
       > => {
-      return useMutation(getAddResidencyMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getAddResidencyMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getReviseResidencyUrl = (id: string,) => {
 
@@ -3167,7 +3332,7 @@ export const reviseResidency = async (id: string,
 export const getReviseResidencyMutationKey = () => ['reviseResidency'] as const;
 
 export const getReviseResidencyMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviseResidency>>, TError,ReviseResidencyMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviseResidency>>, TError,ReviseResidencyMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof reviseResidency>>, TError,ReviseResidencyMutationVariables, TContext> => {
 
 const mutationKey = getReviseResidencyMutationKey();
@@ -3186,12 +3351,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  reviseResidency(id,data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof reviseResidency>>, variables: ReviseResidencyMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type ReviseResidencyMutationResult = NonNullable<Awaited<ReturnType<typeof reviseResidency>>>
     export type ReviseResidencyMutationBody = ResidencyRequest
@@ -3200,14 +3370,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Correct a residency as entered: place, type, label and period, wholesale. A move is told with move-out or POST /moves instead. */
 export const useReviseResidency = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviseResidency>>, TError,ReviseResidencyMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviseResidency>>, TError,ReviseResidencyMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof reviseResidency>>,
         TError,
         ReviseResidencyMutationVariables,
         TContext
       > => {
-      return useMutation(getReviseResidencyMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getReviseResidencyMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getRemoveResidencyUrl = (id: string,) => {
 
@@ -3238,7 +3409,7 @@ export const removeResidency = async (id: string, options?: Parameters<typeof ap
 export const getRemoveResidencyMutationKey = () => ['removeResidency'] as const;
 
 export const getRemoveResidencyMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeResidency>>, TError,RemoveResidencyMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeResidency>>, TError,RemoveResidencyMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof removeResidency>>, TError,RemoveResidencyMutationVariables, TContext> => {
 
 const mutationKey = getRemoveResidencyMutationKey();
@@ -3257,12 +3428,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  removeResidency(id,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof removeResidency>>, variables: RemoveResidencyMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type RemoveResidencyMutationResult = NonNullable<Awaited<ReturnType<typeof removeResidency>>>
 
@@ -3271,14 +3447,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Erase a residency entered by mistake. One that ended should be moved out of instead. */
 export const useRemoveResidency = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeResidency>>, TError,RemoveResidencyMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeResidency>>, TError,RemoveResidencyMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof removeResidency>>,
         TError,
         RemoveResidencyMutationVariables,
         TContext
       > => {
-      return useMutation(getRemoveResidencyMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getRemoveResidencyMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getMoveOutOfResidencyUrl = (id: string,) => {
 
@@ -3310,7 +3487,7 @@ export const moveOutOfResidency = async (id: string,
 export const getMoveOutOfResidencyMutationKey = () => ['moveOutOfResidency'] as const;
 
 export const getMoveOutOfResidencyMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof moveOutOfResidency>>, TError,MoveOutOfResidencyMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof moveOutOfResidency>>, TError,MoveOutOfResidencyMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof moveOutOfResidency>>, TError,MoveOutOfResidencyMutationVariables, TContext> => {
 
 const mutationKey = getMoveOutOfResidencyMutationKey();
@@ -3329,12 +3506,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  moveOutOfResidency(id,data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof moveOutOfResidency>>, variables: MoveOutOfResidencyMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type MoveOutOfResidencyMutationResult = NonNullable<Awaited<ReturnType<typeof moveOutOfResidency>>>
     export type MoveOutOfResidencyMutationBody = MoveOutRequest
@@ -3343,14 +3525,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary End a residency: the contact moved out on the given date (a year, year-month, or day). */
 export const useMoveOutOfResidency = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof moveOutOfResidency>>, TError,MoveOutOfResidencyMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof moveOutOfResidency>>, TError,MoveOutOfResidencyMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof moveOutOfResidency>>,
         TError,
         MoveOutOfResidencyMutationVariables,
         TContext
       > => {
-      return useMutation(getMoveOutOfResidencyMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getMoveOutOfResidencyMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getListResidenciesUrl = () => {
 
@@ -3380,7 +3563,7 @@ export const listResidencies = async ( options?: Parameters<typeof apiRequest>[1
 
 export const getListResidenciesQueryKey = () => {
     return [
-    `/contact-api/residencies`
+    'contact-api','residencies'
     ] as const;
     }
 
@@ -3481,7 +3664,7 @@ export const recordMove = async (moveRequest: MoveRequest, options?: Parameters<
 export const getRecordMoveMutationKey = () => ['recordMove'] as const;
 
 export const getRecordMoveMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordMove>>, TError,RecordMoveMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordMove>>, TError,RecordMoveMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof recordMove>>, TError,RecordMoveMutationVariables, TContext> => {
 
 const mutationKey = getRecordMoveMutationKey();
@@ -3500,12 +3683,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  recordMove(data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof recordMove>>, variables: RecordMoveMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type RecordMoveMutationResult = NonNullable<Awaited<ReturnType<typeof recordMove>>>
     export type RecordMoveMutationBody = MoveRequest
@@ -3514,14 +3702,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Several contacts move together: each one's current residencies at fromPlaceId end on movedIn, and a residency at toPlaceId starts then. All or nothing. Returns the new residencies. */
 export const useRecordMove = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordMove>>, TError,RecordMoveMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordMove>>, TError,RecordMoveMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof recordMove>>,
         TError,
         RecordMoveMutationVariables,
         TContext
       > => {
-      return useMutation(getRecordMoveMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getRecordMoveMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getGetPlaceEntryUrl = (placeId: string,) => {
 
@@ -3551,7 +3740,7 @@ export const getPlaceEntry = async (placeId: string, options?: Parameters<typeof
 
 export const getGetPlaceEntryQueryKey = (placeId: string,) => {
     return [
-    `/contact-api/places/${placeId}/entry`
+    'contact-api','places',placeId,'entry'
     ] as const;
     }
 
@@ -3655,7 +3844,7 @@ export const setEntryCode = async (placeId: string,
 export const getSetEntryCodeMutationKey = () => ['setEntryCode'] as const;
 
 export const getSetEntryCodeMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setEntryCode>>, TError,SetEntryCodeMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setEntryCode>>, TError,SetEntryCodeMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof setEntryCode>>, TError,SetEntryCodeMutationVariables, TContext> => {
 
 const mutationKey = getSetEntryCodeMutationKey();
@@ -3674,12 +3863,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  setEntryCode(placeId,codeId,data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof setEntryCode>>, variables: SetEntryCodeMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type SetEntryCodeMutationResult = NonNullable<Awaited<ReturnType<typeof setEntryCode>>>
     export type SetEntryCodeMutationBody = SetEntryCodeRequest
@@ -3688,14 +3882,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Add or replace a code (the client mints codeId). Needs write on a contact currently living there. */
 export const useSetEntryCode = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setEntryCode>>, TError,SetEntryCodeMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setEntryCode>>, TError,SetEntryCodeMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof setEntryCode>>,
         TError,
         SetEntryCodeMutationVariables,
         TContext
       > => {
-      return useMutation(getSetEntryCodeMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getSetEntryCodeMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getRemoveEntryCodeUrl = (placeId: string,
     codeId: string,) => {
@@ -3728,7 +3923,7 @@ export const removeEntryCode = async (placeId: string,
 export const getRemoveEntryCodeMutationKey = () => ['removeEntryCode'] as const;
 
 export const getRemoveEntryCodeMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeEntryCode>>, TError,RemoveEntryCodeMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeEntryCode>>, TError,RemoveEntryCodeMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof removeEntryCode>>, TError,RemoveEntryCodeMutationVariables, TContext> => {
 
 const mutationKey = getRemoveEntryCodeMutationKey();
@@ -3747,12 +3942,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  removeEntryCode(placeId,codeId,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof removeEntryCode>>, variables: RemoveEntryCodeMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type RemoveEntryCodeMutationResult = NonNullable<Awaited<ReturnType<typeof removeEntryCode>>>
 
@@ -3761,14 +3961,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Remove a code. Needs write on a contact currently living there. */
 export const useRemoveEntryCode = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeEntryCode>>, TError,RemoveEntryCodeMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeEntryCode>>, TError,RemoveEntryCodeMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof removeEntryCode>>,
         TError,
         RemoveEntryCodeMutationVariables,
         TContext
       > => {
-      return useMutation(getRemoveEntryCodeMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getRemoveEntryCodeMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getGetContactChangesUrl = (params?: GetContactChangesParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -3805,7 +4006,7 @@ export const getContactChanges = async (params?: GetContactChangesParams, option
 
 export const getGetContactChangesQueryKey = (params?: GetContactChangesParams,) => {
     return [
-    `/contact-api/sync/contacts`, ...(params ? [params] : [])
+    'contact-api','sync','contacts', ...(params ? [params] : [])
     ] as const;
     }
 
@@ -3912,7 +4113,7 @@ export const contactGetChanges = async (params?: ContactGetChangesParams, option
 
 export const getContactGetChangesQueryKey = (params?: ContactGetChangesParams,) => {
     return [
-    `/contact-api/sync/changes`, ...(params ? [params] : [])
+    'contact-api','sync','changes', ...(params ? [params] : [])
     ] as const;
     }
 
@@ -4019,7 +4220,7 @@ export const getRelationshipChanges = async (params?: GetRelationshipChangesPara
 
 export const getGetRelationshipChangesQueryKey = (params?: GetRelationshipChangesParams,) => {
     return [
-    `/contact-api/sync/relationships`, ...(params ? [params] : [])
+    'contact-api','sync','relationships', ...(params ? [params] : [])
     ] as const;
     }
 
@@ -4126,7 +4327,7 @@ export const getResidencyChanges = async (params?: GetResidencyChangesParams, op
 
 export const getGetResidencyChangesQueryKey = (params?: GetResidencyChangesParams,) => {
     return [
-    `/contact-api/sync/residencies`, ...(params ? [params] : [])
+    'contact-api','sync','residencies', ...(params ? [params] : [])
     ] as const;
     }
 
@@ -4233,7 +4434,7 @@ export const getPlaceEntryChanges = async (params?: GetPlaceEntryChangesParams, 
 
 export const getGetPlaceEntryChangesQueryKey = (params?: GetPlaceEntryChangesParams,) => {
     return [
-    `/contact-api/sync/place-entries`, ...(params ? [params] : [])
+    'contact-api','sync','place-entries', ...(params ? [params] : [])
     ] as const;
     }
 
@@ -4333,7 +4534,7 @@ export const getAddressBookSnapshot = async ( options?: Parameters<typeof apiReq
 
 export const getGetAddressBookSnapshotQueryKey = () => {
     return [
-    `/contact-api/sync/address-books`
+    'contact-api','sync','address-books'
     ] as const;
     }
 
@@ -4433,7 +4634,7 @@ export const getContactGroupSnapshot = async ( options?: Parameters<typeof apiRe
 
 export const getGetContactGroupSnapshotQueryKey = () => {
     return [
-    `/contact-api/sync/groups`
+    'contact-api','sync','groups'
     ] as const;
     }
 
@@ -4533,7 +4734,7 @@ export const contactGetSyncContainers = async ( options?: Parameters<typeof apiR
 
 export const getContactGetSyncContainersQueryKey = () => {
     return [
-    `/contact-api/sync/containers`
+    'contact-api','sync','containers'
     ] as const;
     }
 

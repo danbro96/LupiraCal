@@ -14,7 +14,6 @@ import { AvailabilityStatus, type CreateCalendarItemRequest } from '@lupira/cal-
 import { ymd } from '@danbro96/lupira-domain-core/time';
 import { availabilityCalendar, availabilityEntry } from '@lupira/cal-domain/availability';
 import { useContainers } from '../../state/useContainers';
-import { useInvalidateItems } from '../../state/useInvalidate';
 import { errText } from '../errText';
 import { useSnackbar } from '@danbro96/lupira-web-mui/SnackbarHost';
 import { WrapRow } from './WrapRow';
@@ -32,13 +31,11 @@ type FormValues = {
  */
 export function AvailabilityModal({ onClose }: { onClose: () => void }) {
   const { calendars } = useContainers();
-  const invalidate = useInvalidateItems();
   const showSnack = useSnackbar();
   const create = useCreateItem({
     mutation: {
       onSuccess: () => {
         onClose();
-        return invalidate();
       },
       onError: (e) => showSnack(errText(e) ?? 'Request failed.'),
     },
