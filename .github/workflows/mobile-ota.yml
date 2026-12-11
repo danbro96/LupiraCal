@@ -41,6 +41,14 @@ jobs:
         with:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
+      - name: Require a build for this runtime
+        working-directory: apps/mobile
+        env:
+          BRANCH: ${{ inputs.branch }}
+        run: |
+          fp=$(npx expo-updates fingerprint:generate --platform android | jq -r .hash)
+          n=$(eas build:list --platform android --build-profile "$BRANCH" --status finished --runtime-version "$fp" --limit 1 --json --non-interactive | jq length)
+          [ "$n" -gt 0 ] || { echo "::error::No finished $BRANCH build has runtime $fp; ship a native build first."; exit 1; }
       - name: Export bundle
         working-directory: apps/mobile
         run: npx expo export --platform android --source-maps

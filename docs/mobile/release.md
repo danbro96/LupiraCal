@@ -30,6 +30,7 @@ release is manual (Play's API cannot create it): create the app (`com.lupira.cal
 AAB from `npx eas-cli build -p android --profile production`, add testers, share the opt-in link.
 
 Sideloadable APK: `npx eas-cli build -p android --profile preview` (from `apps/mobile`).
+`preview` and `production` build ARM only (`arm64-v8a`, `armeabi-v7a`) via `ORG_GRADLE_PROJECT_reactNativeArchitectures` in `eas.json`, which is outside the fingerprint; `development` keeps x86 for emulators.
 Monorepo: EAS archives the git root and installs the workspace; the root `.npmrc`
 (cooldown) applies on the build host. EAS's npm predates the install-script policy, so install scripts run there.
 
@@ -38,7 +39,7 @@ Monorepo: EAS archives the git root and installs the workspace; the root `.npmrc
 Run the **mobile-ota** workflow (branch `production` or `preview`, plus a message): `expo export
 --source-maps` → `eas update --skip-bundler --environment <branch>` → `sentry-expo-upload-sourcemaps
 dist`. Running apps check on launch and on foreground (max once per 5 min) and reload immediately
-(`useAutoUpdate`). A native change alters the fingerprint — those need a native release.
+(`useAutoUpdate`). A native change alters the fingerprint — those need a native release. It refuses to publish when no finished build of the matching profile has the tree's fingerprint.
 
 An OTA reaches only installs whose runtime (fingerprint) matches the tree it was exported from.
 Fixes for installs still on an older native build go out from that build's `runtime/<version>`
