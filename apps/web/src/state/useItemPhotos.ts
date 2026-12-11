@@ -3,23 +3,18 @@ import { getListPhotosQueryKey, listPhotos, lookupPhotos } from '@lupira/cal-api
 import { THUMB_SAFE_STALE_MS } from '@lupira/cal-domain/thumbCache';
 import { PHOTO_LINK } from '@danbro96/lupira-domain-photos/photoLinks';
 import type { PhotoListItemDto } from '@lupira/cal-api/models';
-import { getListRelationEdgesQueryKey, listRelationEdges } from '@lupira/cal-api/query/cal';
+import { useListRelationEdges } from '@lupira/cal-api/query/cal';
 import { eventPhotoWindow, PHOTO_SUGGEST_LIMIT, type PhotoWindowSource } from '@danbro96/lupira-domain-photos/photoWindow';
 
 const EMPTY: PhotoListItemDto[] = [];
 
 /** The photos linked to one calendar item, hydrated from the edge map in a single lookup. */
 export function useEventPhotos(itemId: string) {
-  const edges = useQuery({
-    queryKey: getListRelationEdgesQueryKey({ toKind: PHOTO_LINK.toKind }),
-    queryFn: ({ signal }) => listRelationEdges({ toKind: PHOTO_LINK.toKind }, { signal }),
-    staleTime: 5 * 60_000,
-    enabled: !!itemId,
-  });
+  const edges = useListRelationEdges({ toKind: PHOTO_LINK.toKind }, { query: { staleTime: 5 * 60_000, enabled: !!itemId } });
   const ids = (edges.data ?? []).filter((e) => e.fromId === itemId).map((e) => e.toRef);
 
   const lookup = useQuery({
-    queryKey: ['/photo-api/photos/lookup', ids],
+    queryKey: [...getListPhotosQueryKey(), 'lookup', ids],
     queryFn: ({ signal }) => lookupPhotos({ ids }, { signal }),
     enabled: ids.length > 0,
     staleTime: THUMB_SAFE_STALE_MS,
