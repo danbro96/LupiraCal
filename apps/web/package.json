@@ -44,6 +44,7 @@
     "react-dom": "^19.0.0",
     "react-hook-form": "^7.85.0",
     "react-router": "^8.5.3",
+    "temporal-polyfill": "1.0.9",
     "uuid": "14.0.3"
   },
   "devDependencies": {

@@ -2,7 +2,7 @@ import { useGetPlaceUsage, useSearchItems } from '@lupira/cal-api/query/cal';
 import { useListContactRelations } from '@lupira/cal-api/query/contact';
 import { useListSavedPlaces } from '@lupira/cal-api/query/geo';
 import { householdHomes } from '@danbro96/lupira-domain-contacts/residents';
-import { dayEndIso, dayStartIso } from '@danbro96/lupira-domain-core/time';
+import { dayBounds } from '@danbro96/lupira-domain-core/temporal';
 import type { GeoPoint } from '@danbro96/lupira-domain-places/geo';
 import { eventOrigin } from '@danbro96/lupira-domain-places/placeCandidates';
 import type { PlaceContext } from '@lupira/cal-domain/placeContext';
@@ -14,6 +14,11 @@ import { usePlaceCoords } from './usePlaceLookup';
 import { useResidencyRows } from './useResidencies';
 
 const USAGE_STALE_MS = 10 * 60_000;
+
+function bounds(day: string) {
+  const { start, end } = dayBounds(Temporal.PlainDate.from(day));
+  return { from: start.toString(), to: end.toString() };
+}
 
 /** What the app knows about places for one picking context: usage, homes, saved, frequent, each named and located
  *  by one lookup. An event without an origin is placed by its day's other events, else by your home. */
@@ -27,7 +32,7 @@ export function usePlaceSources(ctx: PlaceContext, enabled = true) {
   const householdOf = ctx.kind === 'residency' ? ctx.contactId : me;
   const { data: relations } = useListContactRelations(householdOf ?? '', undefined, { query: { enabled: enabled && !!householdOf } });
   const day = ctx.kind === 'event' && !ctx.origin ? ctx.day : null;
-  const { data: dayEvents } = useSearchItems(day ? { from: dayStartIso(day), to: dayEndIso(day) } : undefined, {
+  const { data: dayEvents } = useSearchItems(day ? bounds(day) : undefined, {
     query: { enabled: enabled && !!day },
   });
 

@@ -41,31 +41,9 @@ export function deviceTimeZone(): string | null {
   }
 }
 
-// Offsets change only on quarter-hour instants, so one lookup per bucket serves every instant in it — which is what
-// keeps expanding a multi-year daily series affordable.
-const OFFSET_BUCKET_MS = 900_000;
-const OFFSET_CACHE_LIMIT = 50_000;
-const offsetCache = new Map<string, Map<number, number>>();
-
 /** UTC offset of `timeZone` at instant `ms`, in ms (east positive). */
 export function zoneOffsetMs(ms: number, timeZone: string): number {
-  const bucket = Math.floor(ms / OFFSET_BUCKET_MS);
-  let byBucket = offsetCache.get(timeZone);
-  if (!byBucket) {
-    byBucket = new Map();
-    offsetCache.set(timeZone, byBucket);
-  }
-  let offset = byBucket.get(bucket);
-  if (offset === undefined) {
-    const at = bucket * OFFSET_BUCKET_MS;
-    const parts = formatterFor(timeZone).formatToParts(new Date(at));
-    const get = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((p) => p.type === type)?.value);
-    // Some engines still render midnight as 24 despite h23.
-    offset = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour') % 24, get('minute'), get('second')) - at;
-    if (byBucket.size >= OFFSET_CACHE_LIMIT) byBucket.clear();
-    byBucket.set(bucket, offset);
-  }
-  return offset;
+  return Temporal.Instant.fromEpochMilliseconds(ms).toZonedDateTimeISO(timeZone).offsetNanoseconds / 1e6;
 }
 
 /** An instant's wall clock in `timeZone`, as ms read as if UTC. */
@@ -73,15 +51,13 @@ export function toWallMs(ms: number, timeZone: string): number {
   return ms + zoneOffsetMs(ms, timeZone);
 }
 
-/** The instant a wall clock (ms read as if UTC) names in `timeZone`, resolved like NodaTime's InZoneLeniently: a
- *  time skipped by a forward shift moves later by the gap, one repeated by a backward shift takes the earlier. */
+/** The instant a wall clock (ms read as if UTC) names in `timeZone`: a time skipped by a forward shift moves later
+ *  by the gap, one repeated by a backward shift takes the earlier. */
 export function fromWallMs(wallMs: number, timeZone: string): number {
-  // The offsets either side of any transition near this wall time; no zone changes twice within two days.
-  const early = wallMs - zoneOffsetMs(wallMs - DAY_MS, timeZone);
-  const late = wallMs - zoneOffsetMs(wallMs + DAY_MS, timeZone);
-  if (early === late) return early;
-  const readings = [early, late].filter((ms) => toWallMs(ms, timeZone) === wallMs);
-  return readings.length > 0 ? Math.min(...readings) : early;
+  return Temporal.Instant.fromEpochMilliseconds(wallMs)
+    .toZonedDateTimeISO('UTC')
+    .toPlainDateTime()
+    .toZonedDateTime(timeZone, { disambiguation: 'compatible' }).epochMilliseconds;
 }
 
 /** The instant a wall clock in `timeZone` shows `day` ('yyyy-MM-dd') at `time` ('HH:MM'). */
@@ -130,8 +106,6 @@ export const COMMON_TIME_ZONES: readonly string[] = [
   'Asia/Tokyo', 'Asia/Seoul',
   'Australia/Perth', 'Australia/Sydney',
 ];
-
-const DAY_MS = 86_400_000;
 
 const pad = (n: number) => String(n).padStart(2, '0');
 

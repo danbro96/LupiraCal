@@ -1,5 +1,6 @@
 import { ApiError, errorText } from '@danbro96/lupira-http/apiError';
-import { dayStartIso, fmtWhen } from '@danbro96/lupira-domain-core/time';
+import { fmtWhen } from '@danbro96/lupira-domain-core/time';
+import { dayBounds } from '@danbro96/lupira-domain-core/temporal';
 import { calendarLabel, defaultCalendarIds } from '@lupira/cal-domain/calendars';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
@@ -62,7 +63,7 @@ function ItemChecklist({ drafts, onDone }: { drafts: ItemDraft[]; onDone: () => 
     <Checklist
       rows={drafts.map((d, i) => ({
         title: d.title || 'Untitled event',
-        detail: d.startsAt || d.startDate ? fmtWhen(d.startsAt ?? dayStartIso(d.startDate!), d.isAllDay) : null,
+        detail: d.startsAt || d.startDate ? fmtWhen(d.startsAt ?? dayBounds(Temporal.PlainDate.from(d.startDate!)).start.toString(), d.isAllDay) : null,
         error: cores[i].ok ? null : cores[i].error,
       }))}
       targetLabel="Calendar"
