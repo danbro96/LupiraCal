@@ -92,7 +92,7 @@ describe('merged BFF spec', () => {
   // them distinct, which is what removes the collision class.
   it('gives every previously-colliding route a distinct path', () => {
     expect(new Set(paths).size).toBe(paths.length);
-    for (const tail of ['/items', '/sync/changes', '/sync/containers', '/sync/items']) {
+    for (const tail of ['/items', '/sync/containers', '/sync/items']) {
       expect(paths.filter((p) => p.endsWith(tail)).length).toBeGreaterThan(1);
     }
   });

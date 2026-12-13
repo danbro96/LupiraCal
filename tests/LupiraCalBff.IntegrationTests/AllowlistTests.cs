@@ -53,6 +53,7 @@ public class AllowlistTests(BffTestFactory factory) : IClassFixture<BffTestFacto
     [InlineData("POST", "/photo-api/photos/3f2b8c1e-9d4a-4b7e-8a51-0c6d2e9f7a13/trash")]
     [InlineData("DELETE", "/photo-api/photos/trash")]
     [InlineData("GET", "/geo-api/places")]
+    [InlineData("POST", "/geo-api/places")]
     [InlineData("PATCH", "/geo-api/places/3f2b8c1e-9d4a-4b7e-8a51-0c6d2e9f7a13")]
     [InlineData("GET", "/geo-api/places/3f2b8c1e-9d4a-4b7e-8a51-0c6d2e9f7a13/history")]
     [InlineData("POST", "/geo-api/places/3f2b8c1e-9d4a-4b7e-8a51-0c6d2e9f7a13/regeocode")]
@@ -61,6 +62,8 @@ public class AllowlistTests(BffTestFactory factory) : IClassFixture<BffTestFacto
     [InlineData("GET", "/api/items/by-place/3f2b8c1e-9d4a-4b7e-8a51-0c6d2e9f7a13")]
     [InlineData("POST", "/api/items/3f2b8c1e-9d4a-4b7e-8a51-0c6d2e9f7a13/relations/batch")]
     [InlineData("GET", "/tasks-api/lists/3f2b8c1e-9d4a-4b7e-8a51-0c6d2e9f7a13")]
+    [InlineData("GET", "/api/sync/changes")]
+    [InlineData("GET", "/contact-api/sync/changes")]
     public async Task Operation_removed_from_the_allowlist_is_not_forwarded(string method, string path)
     {
         var client = Client();

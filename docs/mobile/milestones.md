@@ -60,7 +60,7 @@ Additive only — existing routes and the legacy feed untouched; web unaffected.
 
 ### Scope
 - [x] Projected `UpdatedSequence` (indexed, set in `Apply(IEvent<T>)`) + `createdAt`/`updatedAt`/`version` on snapshot and DTO. The planned flat `CalendarIds[]` column proved unnecessary: the feed query filters on the item's memberships. Event store switched to Rich append mode (Quick assigns sequences server-side at INSERT — inline applies read 0)
-- [x] `GET /sync/changes?since={cursor}&limit={n}` → `{cursor, hasMore, reset, changed[full DTOs + guards], deleted[ids]}` — indexed watermark query over items filed to a readable calendar, paged (default 200/cap 500); deleted = soft-deleted ∪ unfiled; the cursor carries a readable-calendar scope, so a grant/revoke answers `reset` (full sync)
+- [x] `GET /sync/items?since={cursor}&limit={n}` → `{cursor, hasMore, reset, changed[full DTOs + guards], deleted[ids]}` — indexed watermark query over items filed to a readable calendar, paged (default 200/cap 500); deleted = soft-deleted ∪ unfiled; the cursor carries a readable-calendar scope, so a grant/revoke answers `reset` (full sync)
 - [x] `GET /sync/containers` → calendars snapshot (plain docs have no cursor)
 - [x] Per-section LWW guards on the snapshot — sections: `core`, `metadata`, `payload` (prompt/action share the XOR slot, one guard), `filing` (per-calendar dict). Tasks-api wins rule byte-for-byte; unstamped events fall back to event timestamp + sequence-encoded command id (append order preserved). Delete absorbing. Deviation: participants stay append-ordered (rare conflicts; Idempotency-Key still dedups replays)
 - [x] `occurredAt` optional on mutating endpoints (PUT body; `?occurredAt=` on metadata/clears/curation; payload set via body)
@@ -81,7 +81,7 @@ Additive only — existing routes and the legacy feed untouched; web unaffected.
 ## M2 — contact-api sync surface + BFF bearer + Authentik   [status: done]
 
 ### Scope
-- [x] contact-api `/sync/changes` (same contract; scoped to readable books + books a contact moved out of, so moves still tombstone) + `/sync/containers` (books + groups — groups leave the cursor domain, closing the group feed gap)
+- [x] contact-api `/sync/contacts` (same contract; scoped to readable books + books a contact moved out of, so moves still tombstone) + `/sync/containers` (books + groups — groups leave the cursor domain, closing the group feed gap)
 - [x] Per-section guards + occurredAt + idempotency ledger (same port as M1). Deviation: channel and tag writes ride the `ContactRevised` event server-side, so they share the `core` guard — sections are core/addresses/profiles/avatar/metadata/deceased (mark/clear share one). Relations + emergency contacts stay append-ordered. Bonus: `CreateContactRequest.SourceKey` added — offline creates are replay-safe (cal already had it)
 - [x] BFF: JwtBearer second scheme (`Auth:Bearer:Authority` ?? OIDC authority; aud `lupira-cal`); Default policy = interactive scheme OR bearer; YARP forwards a caller-presented bearer verbatim (transform stands aside), else Duende cookie exchange
 - [x] 302-vs-401 guard covers `/api` + `/geo-api` + `/contact-api` (cookie login/denied + OIDC challenge)

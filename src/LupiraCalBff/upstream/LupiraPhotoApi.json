@@ -1,5 +1,5 @@
 {
-  "openapi": "3.1.1",
+  "openapi": "3.2.0",
   "info": {
     "title": "Lupira Photo API",
     "description": "Family photo/video library backend for Lupira: presigned uploads, geotagging, map queries. Authenticate with a Bearer token issued by the OIDC provider (Authentik).",
@@ -111,7 +111,7 @@
         "tags": [
           "Photos"
         ],
-        "summary": "List assets (keyset-paged, newest taken first by default) with presigned thumbnail URLs. trashed=true lists only the trash.",
+        "summary": "List assets (keyset-paged, newest taken first by default) with presigned thumbnail URLs. certainty=Approximate lists positions to review; trashed=true lists only the trash.",
         "operationId": "ListPhotos",
         "parameters": [
           {
@@ -156,6 +156,13 @@
             "in": "query",
             "schema": {
               "type": "boolean"
+            }
+          },
+          {
+            "name": "certainty",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/LocationCertainty"
             }
           },
           {
@@ -270,8 +277,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -280,8 +287,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -337,8 +344,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -347,8 +354,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -404,8 +411,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -414,8 +421,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -471,8 +478,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -481,8 +488,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -570,7 +577,7 @@
         "tags": [
           "Photos"
         ],
-        "summary": "Library totals and counts by kind, status, geotag source and month.",
+        "summary": "Library totals and counts by kind, status, geotag source, location certainty and month.",
         "operationId": "GetPhotoStats",
         "responses": {
           "200": {
@@ -811,7 +818,7 @@
         "tags": [
           "Photos"
         ],
-        "summary": "Measured-location Ready photos per ~100 m cell with their distinct UTC days, most days first.",
+        "summary": "Ready photos with an exact or likely position per ~100 m cell with their distinct UTC days, most days first.",
         "operationId": "GetPhotoDensity",
         "parameters": [
           {
@@ -902,8 +909,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -912,8 +919,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -977,8 +984,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -987,8 +994,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1035,6 +1042,16 @@
           "204": {
             "description": "No Content"
           },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not Found",
             "content": {
@@ -1045,8 +1062,573 @@
               }
             }
           },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/photos/{id}/location": {
+      "put": {
+        "tags": [
+          "Photos"
+        ],
+        "summary": "Hand-set the location; outranks the file's own GPS and survives reprocessing.",
+        "operationId": "SetPhotoLocation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPhotoLocationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoAssetDto"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Photos"
+        ],
+        "summary": "Drop a hand-set location and re-queue the asset so its geotag is re-derived (idempotent).",
+        "operationId": "ClearPhotoLocation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoAssetDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/photos/relocate": {
+      "post": {
+        "tags": [
+          "Photos"
+        ],
+        "summary": "Hand-set one location on every asset a selector matches (ids, or a time window narrowed by camera and current coordinate). dryRun previews.",
+        "operationId": "RelocatePhotos",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RelocatePhotosRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RelocatePhotosResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/photos/{id}/taken-at": {
+      "put": {
+        "tags": [
+          "Photos"
+        ],
+        "summary": "Hand-set the capture time; outranks every derived time and survives import re-runs.",
+        "operationId": "SetPhotoTakenAt",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPhotoTakenAtRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoAssetDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Photos"
+        ],
+        "summary": "Drop a hand-set capture time and restore the derived one (idempotent).",
+        "operationId": "ClearPhotoTakenAt",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoAssetDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/photos/retime": {
+      "post": {
+        "tags": [
+          "Photos"
+        ],
+        "summary": "Shift or set the capture time of every asset a selector matches (ids, or a time window narrowed by camera and device). dryRun previews before/after.",
+        "operationId": "RetimePhotos",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetimePhotosRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetimePhotosResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/photos/gps-sweep": {
+      "post": {
+        "tags": [
+          "Photos"
+        ],
+        "summary": "Report impossible GPS fixes per camera: speed spikes and coordinates repeated across days. apply rejects the spikes and the listed coordinates, and re-queues them.",
+        "operationId": "SweepPhotoGps",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GpsSweepRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GpsSweepResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/photos/history-geotags/reprocess": {
+      "post": {
+        "tags": [
+          "Photos"
+        ],
+        "summary": "Re-derive the location of photos placed from location history or nearby photos (e.g. after location data was repaired). Lists them; apply re-derives them.",
+        "operationId": "ReprocessHistoryGeotags",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReprocessHistoryGeotagsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReprocessHistoryGeotagsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/photos/{id}/gps-rejection": {
+      "delete": {
+        "tags": [
+          "Photos"
+        ],
+        "summary": "Drop a GPS rejection and re-queue the asset so its fix is used again (idempotent).",
+        "operationId": "RestorePhotoGps",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoAssetDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1318,7 +1900,258 @@
           "None",
           "ExifGps",
           "LocationHistory",
-          "Folder"
+          "Folder",
+          "Manual",
+          "NearbyPhotos"
+        ]
+      },
+      "GpsCoordinateDto": {
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "GpsRejectionDto": {
+        "required": [
+          "latitude",
+          "longitude",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/GpsRejectionReason"
+          }
+        },
+        "description": "A fix the GPS sweep rejected; processing skips it until restored."
+      },
+      "GpsRejectionReason": {
+        "enum": [
+          "Spike",
+          "Repeat"
+        ]
+      },
+      "GpsRepeatDto": {
+        "required": [
+          "latitude",
+          "longitude",
+          "camera",
+          "count",
+          "days",
+          "first",
+          "last"
+        ],
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "camera": {
+            "type": "string",
+            "description": "The phone's device id, else the EXIF camera name."
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "days": {
+            "type": "integer",
+            "description": "Distinct UTC days.",
+            "format": "int32"
+          },
+          "first": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "last": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "One coordinate one camera reported on several days."
+      },
+      "GpsSpikeDto": {
+        "required": [
+          "id",
+          "takenAt",
+          "latitude",
+          "longitude",
+          "camera",
+          "speedInKmh",
+          "speedOutKmh"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "takenAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "latitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "camera": {
+            "type": "string",
+            "description": "The phone's device id, else the EXIF camera name."
+          },
+          "speedInKmh": {
+            "type": "number",
+            "format": "double"
+          },
+          "speedOutKmh": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "GpsSweepRequest": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "to": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "apply": {
+            "type": "boolean",
+            "description": "Reject and re-queue; without it the sweep only reports."
+          },
+          "rejectCoordinates": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/GpsCoordinateDto"
+            },
+            "description": "Repeated coordinates to reject too (within ~1 m), as reported under repeats."
+          }
+        },
+        "description": "Finds impossible GPS fixes among Ready photos with exact capture times, per camera. Spikes are\n            rejected on apply; repeated coordinates only when listed in List&lt;GpsCoordinateDto&gt;? GpsSweepRequest.RejectCoordinates."
+      },
+      "GpsSweepResponse": {
+        "required": [
+          "scanned",
+          "spikeCount",
+          "spikes",
+          "repeatCount",
+          "repeats",
+          "rejected",
+          "rejectedIds"
+        ],
+        "type": "object",
+        "properties": {
+          "scanned": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "spikeCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "spikes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GpsSpikeDto"
+            }
+          },
+          "repeatCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "repeats": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GpsRepeatDto"
+            },
+            "description": "Most days first."
+          },
+          "rejected": {
+            "type": "integer",
+            "description": "Assets rejected and re-queued; 0 unless applied.",
+            "format": "int32"
+          },
+          "rejectedIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The rejected assets, for a restore; at most 2000."
+          }
+        },
+        "description": "Counts over everything scanned; List&lt;GpsSpikeDto&gt; GpsSweepResponse.Spikes and List&lt;GpsRepeatDto&gt; GpsSweepResponse.Repeats are capped samples."
+      },
+      "HistoryGeotagItemDto": {
+        "required": [
+          "id",
+          "takenAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "takenAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "placeLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "A photo placed from location history or nearby photos, with the place it holds before re-deriving."
+      },
+      "LocationCertainty": {
+        "enum": [
+          "Exact",
+          "Likely",
+          "Approximate"
         ]
       },
       "LookupPhotosRequest": {
@@ -1438,6 +2271,9 @@
           "status",
           "takenAt",
           "geotagSource",
+          "locationCertainty",
+          "locationUncertaintyM",
+          "locationEvidenceOffsetS",
           "contentType",
           "sizeBytes",
           "createdAt",
@@ -1475,6 +2311,33 @@
           },
           "geotagSource": {
             "$ref": "#/components/schemas/GeotagSource"
+          },
+          "locationCertainty": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "How well the position is known; null without one.",
+                "$ref": "#/components/schemas/LocationCertainty"
+              }
+            ]
+          },
+          "locationUncertaintyM": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "The radius the true spot likely lies within, when known.",
+            "format": "double"
+          },
+          "locationEvidenceOffsetS": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Seconds between the capture and the evidence a derived position rests on.",
+            "format": "double"
           },
           "placeLabel": {
             "type": [
@@ -1549,6 +2412,16 @@
               },
               {
                 "$ref": "#/components/schemas/CameraDto"
+              }
+            ]
+          },
+          "gpsRejection": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GpsRejectionDto"
               }
             ]
           },
@@ -1648,6 +2521,9 @@
           "status",
           "takenAt",
           "geotagSource",
+          "locationCertainty",
+          "locationUncertaintyM",
+          "locationEvidenceOffsetS",
           "contentType",
           "sizeBytes",
           "takenAtSource"
@@ -1712,6 +2588,33 @@
           "geotagSource": {
             "$ref": "#/components/schemas/GeotagSource"
           },
+          "locationCertainty": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "How well the position is known; null without one.",
+                "$ref": "#/components/schemas/LocationCertainty"
+              }
+            ]
+          },
+          "locationUncertaintyM": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "The radius the true spot likely lies within, when known.",
+            "format": "double"
+          },
+          "locationEvidenceOffsetS": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Seconds between the capture and the evidence a derived position rests on.",
+            "format": "double"
+          },
           "contentType": {
             "type": "string"
           },
@@ -1741,6 +2644,16 @@
               },
               {
                 "$ref": "#/components/schemas/CameraDto"
+              }
+            ]
+          },
+          "gpsRejection": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GpsRejectionDto"
               }
             ]
           },
@@ -1822,10 +2735,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": "string"
           },
           "geometry": {
             "$ref": "#/components/schemas/PhotoMapPointDto"
@@ -1842,10 +2752,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": "string"
           },
           "coordinates": {
             "type": "array",
@@ -1897,6 +2804,16 @@
               "string"
             ]
           },
+          "locationCertainty": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LocationCertainty"
+              }
+            ]
+          },
           "thumbUrl": {
             "type": [
               "null",
@@ -1925,10 +2842,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": "string"
           },
           "features": {
             "type": "array",
@@ -1969,6 +2883,7 @@
           "byKind",
           "byStatus",
           "byGeotagSource",
+          "byLocationCertainty",
           "byMonth",
           "byCamera"
         ],
@@ -2007,6 +2922,14 @@
               "type": "integer",
               "format": "int32"
             }
+          },
+          "byLocationCertainty": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "description": "Located assets only."
           },
           "byMonth": {
             "type": "object",
@@ -2068,6 +2991,310 @@
         },
         "description": "RFC 9457 problem details."
       },
+      "RelocatePhotosRequest": {
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A curated place name; omit to reverse-geocode the coordinates."
+          },
+          "uncertaintyM": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "The radius in metres the true spot likely lies within; omit for an exact spot.",
+            "format": "double"
+          },
+          "ids": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "from": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "to": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "cameraModel": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The EXIF camera model, case-insensitive (`GT-I9300`)."
+          },
+          "atLatitude": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Only assets currently at this coordinate (within ~1 m); pairs with double? RelocatePhotosRequest.AtLongitude.",
+            "format": "double"
+          },
+          "atLongitude": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "dryRun": {
+            "type": "boolean",
+            "description": "Report what would move without changing anything."
+          }
+        },
+        "description": "Hand-sets one location on every asset the selector matches — e.g. all of one camera's photos in a\n            window that carry the same stale GPS fix. Needs List&lt;Guid&gt;? RelocatePhotosRequest.Ids or both DateTimeOffset? RelocatePhotosRequest.From and\n            DateTimeOffset? RelocatePhotosRequest.To; the other criteria narrow further. Duplicates and trashed assets are never matched."
+      },
+      "RelocatePhotosResponse": {
+        "required": [
+          "count",
+          "ids"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "placeLabel": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The label the moved assets now show; null on a dry run."
+          }
+        }
+      },
+      "ReprocessHistoryGeotagsRequest": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "to": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "apply": {
+            "type": "boolean",
+            "description": "Re-derive the matches; without it the request only lists them."
+          }
+        },
+        "description": "Selects Ready photos placed from location history or nearby photos, optionally within a capture-time window."
+      },
+      "ReprocessHistoryGeotagsResponse": {
+        "required": [
+          "count",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoryGeotagItemDto"
+            }
+          }
+        }
+      },
+      "RetimedPhotoDto": {
+        "required": [
+          "id",
+          "before",
+          "after"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "before": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "after": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "RetimePhotosRequest": {
+        "type": "object",
+        "properties": {
+          "shiftBy": {
+            "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Added to each current time, signed (`-01:00:00`, `1.00:00:00`)."
+          },
+          "setTo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "One time for every match.",
+            "format": "date-time"
+          },
+          "ids": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "from": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "to": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "cameraModel": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The EXIF camera model, case-insensitive (`HTC Desire`)."
+          },
+          "deviceId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The uploading device, or an import source (`import:handelser`)."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "description": "Report the before/after times without changing anything."
+          }
+        },
+        "description": "Hand-sets the capture time of every asset the selector matches — e.g. one camera's photos in a window\n            its clock ran wrong. Give exactly one of TimeSpan? RetimePhotosRequest.ShiftBy or DateTimeOffset? RetimePhotosRequest.SetTo. Needs List&lt;Guid&gt;? RetimePhotosRequest.Ids\n            or both DateTimeOffset? RetimePhotosRequest.From and DateTimeOffset? RetimePhotosRequest.To; the other criteria narrow further. Trashed assets are never\n            matched, nor are duplicates in a window."
+      },
+      "RetimePhotosResponse": {
+        "required": [
+          "count",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RetimedPhotoDto"
+            }
+          }
+        }
+      },
+      "SetPhotoLocationRequest": {
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A curated place name; omit to reverse-geocode the coordinates."
+          },
+          "uncertaintyM": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "The radius in metres the true spot likely lies within; omit for an exact spot.",
+            "format": "double"
+          }
+        },
+        "description": "A hand-set location; outranks the file's own GPS until cleared."
+      },
+      "SetPhotoTakenAtRequest": {
+        "required": [
+          "takenAt"
+        ],
+        "type": "object",
+        "properties": {
+          "takenAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "A hand-set capture time; outranks every derived time and survives import re-runs until cleared."
+      },
       "TakenAtSource": {
         "enum": [
           "Device",
@@ -2077,7 +3304,8 @@
           "Folder",
           "Album",
           "Upload",
-          "FileTime"
+          "FileTime",
+          "Manual"
         ],
         "description": "Where DateTimeOffset PhotoAsset.TakenAt came from. TakenAtSource.Device is first so documents\n            written before the field existed (phone backups) read as it."
       },

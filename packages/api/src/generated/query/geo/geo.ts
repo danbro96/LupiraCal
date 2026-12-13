@@ -29,7 +29,6 @@ import type {
 import type {
   CreatePlaceFromGeocodeRequest,
   CreatePlaceFromPinRequest,
-  CreatePlaceRequest,
   ForwardGeocodeParams,
   GeocodeResultDto,
   LookupPlacesRequest,
@@ -85,84 +84,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getCreatePlaceUrl = () => {
-
-
-
-
-  return `/geo-api/places`
-}
-
-/**
- * @summary Create a user place directly (name + optional coordinates/category).
- */
-export const createPlace = async (createPlaceRequest: CreatePlaceRequest, options?: Parameters<typeof apiRequest>[1]): Promise<PlaceDto> => {
-
-  return apiRequest<PlaceDto>(getCreatePlaceUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(createPlaceRequest)
-  }
-);}
-
-
-
-
-
-export const getCreatePlaceMutationKey = () => ['createPlace'] as const;
-
-export const getCreatePlaceMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPlace>>, TError,CreatePlaceMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof createPlace>>, TError,CreatePlaceMutationVariables, TContext> => {
-
-const mutationKey = getCreatePlaceMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createPlace>>, CreatePlaceMutationVariables> = (props) => {
-          const {data} = props ?? {};
-
-          return  createPlace(data,requestOptions)
-        }
-
-  const onSuccess = (data: Awaited<ReturnType<typeof createPlace>>, variables: CreatePlaceMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
-        if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getSuggestPlacesQueryKey(), ['geo-api','places'], getReverseGeocodeQueryKey(), getForwardGeocodeQueryKey(), getListSavedPlacesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
-        }
-        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
-      };
-
-
-
-
-  return  { ...mutationOptions, mutationFn, onSuccess }}
-
-    export type CreatePlaceMutationResult = NonNullable<Awaited<ReturnType<typeof createPlace>>>
-    export type CreatePlaceMutationBody = CreatePlaceRequest
-    export type CreatePlaceMutationError = ProblemDetails
-    export type CreatePlaceMutationVariables = {data: CreatePlaceRequest}
-
-    /** @summary Create a user place directly (name + optional coordinates/category). */
-export const useCreatePlace = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPlace>>, TError,CreatePlaceMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof createPlace>>,
-        TError,
-        CreatePlaceMutationVariables,
-        TContext
-      > => {
-      const backupQueryClient = useQueryClient();
-      return useMutation(getCreatePlaceMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
-    }
-    export const getSuggestPlacesUrl = (params: SuggestPlacesParams,) => {
+export const getSuggestPlacesUrl = (params: SuggestPlacesParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -616,7 +538,7 @@ export const useCreatePlaceFromPin = <TError = ProblemDetails,
 }
 
 /**
- * @summary Coordinate → label + structured address (cached). precision=Area (default) shares one answer per ~100 m cell; precision=Building per ~11 m cell at building zoom.
+ * @summary Coordinate → label + structured address (cached). precision=Area (default) shares one answer per ~100 m cell; precision=Building per ~11 m cell at building zoom. placeId/placeName name the nearest verified gazetteer place within 50 m of the exact point (looked up per request, not cached); with no geocoder answer that place alone answers.
  */
 export const reverseGeocode = async (params: ReverseGeocodeParams, options?: Parameters<typeof apiRequest>[1]): Promise<GeocodeResultDto> => {
 
@@ -662,7 +584,7 @@ export type ReverseGeocodeQueryResult = NonNullable<Awaited<ReturnType<typeof re
 export type ReverseGeocodeQueryError = ProblemDetails
 
 
-/** @summary Coordinate → label + structured address (cached). precision=Area (default) shares one answer per ~100 m cell; precision=Building per ~11 m cell at building zoom. */
+/** @summary Coordinate → label + structured address (cached). precision=Area (default) shares one answer per ~100 m cell; precision=Building per ~11 m cell at building zoom. placeId/placeName name the nearest verified gazetteer place within 50 m of the exact point (looked up per request, not cached); with no geocoder answer that place alone answers. */
 export function useReverseGeocode<TData = Awaited<ReturnType<typeof reverseGeocode>>, TError = ProblemDetails>(
  params: ReverseGeocodeParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof reverseGeocode>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -673,7 +595,7 @@ export function useReverseGeocode<TData = Awaited<ReturnType<typeof reverseGeoco
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary Coordinate → label + structured address (cached). precision=Area (default) shares one answer per ~100 m cell; precision=Building per ~11 m cell at building zoom. */
+/** @summary Coordinate → label + structured address (cached). precision=Area (default) shares one answer per ~100 m cell; precision=Building per ~11 m cell at building zoom. placeId/placeName name the nearest verified gazetteer place within 50 m of the exact point (looked up per request, not cached); with no geocoder answer that place alone answers. */
 export function useReverseGeocode<TData = Awaited<ReturnType<typeof reverseGeocode>>, TError = ProblemDetails>(
  params: ReverseGeocodeParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reverseGeocode>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -684,12 +606,12 @@ export function useReverseGeocode<TData = Awaited<ReturnType<typeof reverseGeoco
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary Coordinate → label + structured address (cached). precision=Area (default) shares one answer per ~100 m cell; precision=Building per ~11 m cell at building zoom. */
+/** @summary Coordinate → label + structured address (cached). precision=Area (default) shares one answer per ~100 m cell; precision=Building per ~11 m cell at building zoom. placeId/placeName name the nearest verified gazetteer place within 50 m of the exact point (looked up per request, not cached); with no geocoder answer that place alone answers. */
 export function useReverseGeocode<TData = Awaited<ReturnType<typeof reverseGeocode>>, TError = ProblemDetails>(
  params: ReverseGeocodeParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reverseGeocode>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary Coordinate → label + structured address (cached). precision=Area (default) shares one answer per ~100 m cell; precision=Building per ~11 m cell at building zoom. */
+/** @summary Coordinate → label + structured address (cached). precision=Area (default) shares one answer per ~100 m cell; precision=Building per ~11 m cell at building zoom. placeId/placeName name the nearest verified gazetteer place within 50 m of the exact point (looked up per request, not cached); with no geocoder answer that place alone answers. */
 export function useReverseGeocode<TData = Awaited<ReturnType<typeof reverseGeocode>>, TError = ProblemDetails>(
  params: ReverseGeocodeParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reverseGeocode>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient

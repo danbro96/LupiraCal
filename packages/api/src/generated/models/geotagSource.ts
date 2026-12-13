@@ -13,4 +13,6 @@ export const GeotagSource = {
   ExifGps: 'ExifGps',
   LocationHistory: 'LocationHistory',
   Folder: 'Folder',
+  Manual: 'Manual',
+  NearbyPhotos: 'NearbyPhotos',
 } as const;

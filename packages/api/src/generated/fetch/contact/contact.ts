@@ -12,7 +12,6 @@ import type {
   ContactCirclesDto,
   ContactDraftDto,
   ContactDto,
-  ContactGetChangesParams,
   ContactGroupDto,
   ContactOwnerGrantDto,
   ContactRelationEntryDto,
@@ -1205,36 +1204,6 @@ export const getGetContactChangesUrl = (params?: GetContactChangesParams,) => {
 export const getContactChanges = async (params?: GetContactChangesParams, options?: Parameters<typeof apiRequest>[1]): Promise<SyncPageOfContactSyncChange> => {
 
   return apiRequest<SyncPageOfContactSyncChange>(getGetContactChangesUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-export const getContactGetChangesUrl = (params?: ContactGetChangesParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/contact-api/sync/changes?${stringifiedParams}` : `/contact-api/sync/changes`
-}
-
-/**
- * @summary Same feed as GET /sync/contacts, kept for existing installs.
- */
-export const contactGetChanges = async (params?: ContactGetChangesParams, options?: Parameters<typeof apiRequest>[1]): Promise<SyncPageOfContactSyncChange> => {
-
-  return apiRequest<SyncPageOfContactSyncChange>(getContactGetChangesUrl(params),
   {
     ...options,
     method: 'GET'

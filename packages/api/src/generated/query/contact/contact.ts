@@ -34,7 +34,6 @@ import type {
   ContactCirclesDto,
   ContactDraftDto,
   ContactDto,
-  ContactGetChangesParams,
   ContactGroupDto,
   ContactOwnerGrantDto,
   ContactRelationEntryDto,
@@ -272,7 +271,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof contactBootstrapMe>>, variables: void, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -349,7 +348,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof setMyContact>>, variables: SetMyContactMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -526,7 +525,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof createAddressBook>>, variables: CreateAddressBookMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -604,7 +603,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof updateAddressBook>>, variables: UpdateAddressBookMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -681,7 +680,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof deleteAddressBook>>, variables: DeleteAddressBookMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -859,7 +858,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof grantAddressBookOwner>>, variables: GrantAddressBookOwnerMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -945,7 +944,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof revokeAddressBookOwner>>, variables: RevokeAddressBookOwnerMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -1129,7 +1128,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof createContact>>, variables: CreateContactMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -1206,7 +1205,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof readContactDrafts>>, variables: ReadContactDraftsMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -1384,7 +1383,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof reviseContact>>, variables: ReviseContactMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -1461,7 +1460,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof deleteContact>>, variables: DeleteContactMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -1539,7 +1538,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof moveContact>>, variables: MoveContactMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -1724,7 +1723,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof markContactDeceased>>, variables: MarkContactDeceasedMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -1810,7 +1809,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof clearContactDeceased>>, variables: ClearContactDeceasedMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -1888,7 +1887,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof setContactProfiles>>, variables: SetContactProfilesMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -1966,7 +1965,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof setEmergencyContacts>>, variables: SetEmergencyContactsMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -2044,7 +2043,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof setContactChannels>>, variables: SetContactChannelsMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -2122,7 +2121,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof setContactTags>>, variables: SetContactTagsMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -2315,7 +2314,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof addContactRelation>>, variables: AddContactRelationMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -2403,7 +2402,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof removeContactRelation>>, variables: RemoveContactRelationMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -2483,7 +2482,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof endContactRelation>>, variables: EndContactRelationMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -2669,7 +2668,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof createContactGroup>>, variables: CreateContactGroupMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -2755,7 +2754,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof renameContactGroup>>, variables: RenameContactGroupMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -2832,7 +2831,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof deleteContactGroup>>, variables: DeleteContactGroupMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -2918,7 +2917,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof addContactGroupMember>>, variables: AddContactGroupMemberMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -2997,7 +2996,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof removeContactGroupMember>>, variables: RemoveContactGroupMemberMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -3275,7 +3274,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof addResidency>>, variables: AddResidencyMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -3353,7 +3352,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof reviseResidency>>, variables: ReviseResidencyMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -3430,7 +3429,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof removeResidency>>, variables: RemoveResidencyMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -3508,7 +3507,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof moveOutOfResidency>>, variables: MoveOutOfResidencyMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -3685,7 +3684,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof recordMove>>, variables: RecordMoveMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -3865,7 +3864,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof setEntryCode>>, variables: SetEntryCodeMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -3944,7 +3943,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof removeEntryCode>>, variables: RemoveEntryCodeMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getContactGetChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getListAddressBooksQueryKey(), ['contact-api','address-books'], getSearchContactsQueryKey(), ['contact-api','contacts'], getGetContactCirclesQueryKey(), ['contact-api','contacts'], ['contact-api','address-books'], getListRelationshipsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places'], getGetContactChangesQueryKey(), getGetRelationshipChangesQueryKey(), getGetResidencyChangesQueryKey(), getGetPlaceEntryChangesQueryKey(), getGetAddressBookSnapshotQueryKey(), getGetContactGroupSnapshotQueryKey(), getContactGetSyncContainersQueryKey(), ['api','contacts']].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -4067,113 +4066,6 @@ export function useGetContactChanges<TData = Awaited<ReturnType<typeof getContac
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getGetContactChangesQueryOptions(params,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getContactGetChangesUrl = (params?: ContactGetChangesParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/contact-api/sync/changes?${stringifiedParams}` : `/contact-api/sync/changes`
-}
-
-/**
- * @summary Same feed as GET /sync/contacts, kept for existing installs.
- */
-export const contactGetChanges = async (params?: ContactGetChangesParams, options?: Parameters<typeof apiRequest>[1]): Promise<SyncPageOfContactSyncChange> => {
-
-  return apiRequest<SyncPageOfContactSyncChange>(getContactGetChangesUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-
-
-
-export const getContactGetChangesQueryKey = (params?: ContactGetChangesParams,) => {
-    return [
-    'contact-api','sync','changes', ...(params ? [params] : [])
-    ] as const;
-    }
-
-
-export const getContactGetChangesQueryOptions = <TData = Awaited<ReturnType<typeof contactGetChanges>>, TError = ProblemDetails>(params?: ContactGetChangesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactGetChanges>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getContactGetChangesQueryKey(params);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof contactGetChanges>>> = ({ signal }) => contactGetChanges(params, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof contactGetChanges>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type ContactGetChangesQueryResult = NonNullable<Awaited<ReturnType<typeof contactGetChanges>>>
-export type ContactGetChangesQueryError = ProblemDetails
-
-
-/** @summary Same feed as GET /sync/contacts, kept for existing installs. */
-export function useContactGetChanges<TData = Awaited<ReturnType<typeof contactGetChanges>>, TError = ProblemDetails>(
- params: undefined |  ContactGetChangesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactGetChanges>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof contactGetChanges>>,
-          TError,
-          Awaited<ReturnType<typeof contactGetChanges>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary Same feed as GET /sync/contacts, kept for existing installs. */
-export function useContactGetChanges<TData = Awaited<ReturnType<typeof contactGetChanges>>, TError = ProblemDetails>(
- params?: ContactGetChangesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactGetChanges>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof contactGetChanges>>,
-          TError,
-          Awaited<ReturnType<typeof contactGetChanges>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary Same feed as GET /sync/contacts, kept for existing installs. */
-export function useContactGetChanges<TData = Awaited<ReturnType<typeof contactGetChanges>>, TError = ProblemDetails>(
- params?: ContactGetChangesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactGetChanges>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary Same feed as GET /sync/contacts, kept for existing installs. */
-export function useContactGetChanges<TData = Awaited<ReturnType<typeof contactGetChanges>>, TError = ProblemDetails>(
- params?: ContactGetChangesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactGetChanges>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getContactGetChangesQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

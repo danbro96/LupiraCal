@@ -6,6 +6,7 @@
  */
 import type { AssetKind } from './assetKind';
 import type { AssetStatus } from './assetStatus';
+import type { LocationCertainty } from './locationCertainty';
 import type { PhotoSort } from './photoSort';
 
 export type ListPhotosParams = {
@@ -15,6 +16,7 @@ export type ListPhotosParams = {
   kind?: AssetKind;
   status?: AssetStatus;
   located?: boolean;
+  certainty?: LocationCertainty;
   place?: string;
   sourceAlbum?: string;
   trashed?: boolean;

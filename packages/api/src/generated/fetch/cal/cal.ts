@@ -20,7 +20,6 @@ import type {
   CreateRelationRequest,
   CreateSubscriptionRequest,
   FileItemToCalendarParams,
-  GetChangesParams,
   GetHotspotsParams,
   GetParticipationSummaryParams,
   GetPlaceUsageParams,
@@ -1259,36 +1258,6 @@ export const getGetSyncItemsUrl = (params?: GetSyncItemsParams,) => {
 export const getSyncItems = async (params?: GetSyncItemsParams, options?: Parameters<typeof apiRequest>[1]): Promise<SyncPageOfItemSyncChange> => {
 
   return apiRequest<SyncPageOfItemSyncChange>(getGetSyncItemsUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-export const getGetChangesUrl = (params?: GetChangesParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/sync/changes?${stringifiedParams}` : `/api/sync/changes`
-}
-
-/**
- * @summary Alias of GET /sync/items for existing clients.
- */
-export const getChanges = async (params?: GetChangesParams, options?: Parameters<typeof apiRequest>[1]): Promise<SyncPageOfItemSyncChange> => {
-
-  return apiRequest<SyncPageOfItemSyncChange>(getGetChangesUrl(params),
   {
     ...options,
     method: 'GET'

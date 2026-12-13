@@ -15,26 +15,33 @@ export interface GeocodeResultDto {
   longitude: number;
   category: PlaceCategory;
   /** @nullable */
-  countryCode?: string | null;
+  countryCode: string | null;
   /** @nullable */
-  country?: string | null;
+  country: string | null;
   /** @nullable */
-  region?: string | null;
+  region: string | null;
   /** @nullable */
-  locality?: string | null;
+  locality: string | null;
   /** @nullable */
-  street?: string | null;
+  street: string | null;
   /** @nullable */
-  houseNumber?: string | null;
+  houseNumber: string | null;
   /** @nullable */
-  postcode?: string | null;
+  postcode: string | null;
   /** A settlement or administrative area rather than a venue or address. */
   isArea: boolean;
   /**
      * OSM identity of the hit (e.g. "way" + 175761024) — the key for `POST /places/from-geocode`.
      * @nullable
      */
-  osmType?: string | null;
+  osmType: string | null;
   /** @nullable */
-  osmId?: number | null;
+  osmId: number | null;
+  /**
+     * Reverse only: the nearest verified gazetteer place within 50 m of the queried point.
+     * @nullable
+     */
+  placeId: string | null;
+  /** @nullable */
+  placeName: string | null;
 }

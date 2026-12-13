@@ -33,7 +33,6 @@
       "GET /place-usage",
       "GET /relations/edges",
       "GET /sync/calendars",
-      "GET /sync/changes",
       "GET /sync/containers",
       "GET /sync/holidays",
       "GET /sync/items",
@@ -84,7 +83,6 @@
       "GET /relationships",
       "GET /residencies",
       "GET /sync/address-books",
-      "GET /sync/changes",
       "GET /sync/contacts",
       "GET /sync/containers",
       "GET /sync/groups",
@@ -122,7 +120,6 @@
       "GET /me/places",
       "GET /places/suggest",
       "GET /places/{id}",
-      "POST /places",
       "POST /places/from-geocode",
       "POST /places/from-pin",
       "POST /places/lookup"

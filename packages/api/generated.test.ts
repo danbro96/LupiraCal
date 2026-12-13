@@ -58,7 +58,7 @@ describe('generated client', () => {
   it('keeps the formerly-colliding routes apart', () => {
     const endingIn = (tail: string) => keys.filter((k) => k.endsWith(tail)).sort();
     expect(endingIn('/pingz')).toEqual([]); // stripped outright, not disambiguated
-    expect(endingIn('/sync/changes')).toEqual(['/api/sync/changes', '/contact-api/sync/changes']);
+    expect(endingIn('/sync/containers')).toEqual(['/api/sync/containers', '/contact-api/sync/containers']);
     expect(endingIn('/me')).toEqual(['/contact-api/me']);
   });
 

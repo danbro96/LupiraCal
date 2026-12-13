@@ -5,7 +5,7 @@
  * OpenAPI spec version: v1
  */
 
-export type GeocodeIntent = typeof GeocodeIntent[keyof typeof GeocodeIntent] | null;
+export type GeocodeIntent = typeof GeocodeIntent[keyof typeof GeocodeIntent];
 
 
 export const GeocodeIntent = {

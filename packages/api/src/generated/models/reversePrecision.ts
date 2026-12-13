@@ -5,7 +5,7 @@
  * OpenAPI spec version: v1
  */
 
-export type ReversePrecision = typeof ReversePrecision[keyof typeof ReversePrecision] | null;
+export type ReversePrecision = typeof ReversePrecision[keyof typeof ReversePrecision];
 
 
 export const ReversePrecision = {

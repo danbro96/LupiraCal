@@ -21,4 +21,5 @@ export const TakenAtSource = {
   Album: 'Album',
   Upload: 'Upload',
   FileTime: 'FileTime',
+  Manual: 'Manual',
 } as const;
