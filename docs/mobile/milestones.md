@@ -272,7 +272,7 @@ Grids (MonthView/WeekView), the PanResponder day-sheet, and the sync engine are 
 - [ ] Device: Month hides older photos/hotspots/track; week/month + last calendar survive kill/relaunch
 - [ ] Device: Settings fits 360 dp; a week with 6+ overlapping all-day items scrolls inside the strip
 
-## M15 — Native 1.2.0   [status: in-progress]
+## M15 — Native 1.2.0   [status: done]
 
 Local notifications, stock-app location and address capture, Sentry symbolication; Expo 57.0.27. Ships as one
 EAS build (1.2.0) to Play internal. Released.
