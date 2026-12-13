@@ -18,6 +18,8 @@ vi.mock('../data/queries/bridgeSnapshot', () => ({
 vi.mock('../data/ids', () => ({ deterministicIdFor: vi.fn() }));
 vi.mock('./queryClient', () => ({ queryClient: { invalidateQueries: vi.fn() } }));
 vi.mock('@danbro96/lupira-expo-diagnostics/log', () => ({ logDebug: vi.fn(), detach: vi.fn() }));
+const captureException = vi.hoisted(() => vi.fn());
+vi.mock('@sentry/react-native', () => ({ captureException }));
 
 type Bridge = typeof import('./bridge');
 type Meta = typeof import('./meta');
@@ -104,6 +106,21 @@ describe('resetBridge', () => {
 
     await bridge.publishToBridge();
     expect(calls.at(-1)).toBe(`sync snapshot ${after}`);
+  });
+
+  it('keeps the new generation and reports it when re-adding the account fails', async () => {
+    const fault = new Error('ERR_ACCOUNT');
+    native.ensureAccount.mockRejectedValueOnce(fault);
+
+    await bridge.resetBridge();
+    expect(calls).toEqual([`remove ${await generation()}`]);
+    expect(captureException).toHaveBeenCalledWith(fault, { tags: { area: 'bridge' } });
+  });
+
+  it('fails when removing the account fails', async () => {
+    native.removeAccount.mockRejectedValueOnce(new Error('ERR_PURGE'));
+    await expect(bridge.resetBridge()).rejects.toThrow('ERR_PURGE');
+    expect(native.ensureAccount).not.toHaveBeenCalled();
   });
 
   it('only rotates the generation while the integration is off', async () => {

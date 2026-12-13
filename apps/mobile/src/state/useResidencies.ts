@@ -14,17 +14,23 @@ const parseFuzzy = (raw: string | null): FuzzyDate | null => (raw ? (JSON.parse(
  *  query serves the map, the place picker, quick places and contact cards, so they agree and share one place
  *  lookup. */
 export function useResidencyRows(enabled = true): ContactAddressRow[] {
-  const q = useQuery({ ...mirrorQuery([Aggregate.residency], async () => contactResidencies(await readyDb())), enabled });
-  return (q.data ?? []).map((r) => ({
-    contactId: r.contact_id,
-    displayName: r.display_name,
-    placeId: r.place_id,
-    addressType: r.address_type,
-    label: r.label,
-    movedIn: parseFuzzy(r.moved_in),
-    movedOut: parseFuzzy(r.moved_out),
-  }));
+  const q = useQuery({
+    ...mirrorQuery([Aggregate.residency], async (): Promise<ContactAddressRow[]> =>
+      (await contactResidencies(await readyDb())).map((r) => ({
+        contactId: r.contact_id,
+        displayName: r.display_name,
+        placeId: r.place_id,
+        addressType: r.address_type,
+        label: r.label,
+        movedIn: parseFuzzy(r.moved_in),
+        movedOut: parseFuzzy(r.moved_out),
+      }))),
+    enabled,
+  });
+  return q.data ?? NO_ROWS;
 }
+
+const NO_ROWS: ContactAddressRow[] = [];
 
 /** Where the contact's parents live now — derived from Parent relationships and their residencies, never stored. */
 export function useParentsHomes(contactId: string | null, rows: readonly ContactAddressRow[]): ParentsHome[] {

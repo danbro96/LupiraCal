@@ -9,7 +9,7 @@ vi.mock('../sync/holdKeys', () => ({ withHoldKeys: async (_db: unknown, ops: Cli
 vi.mock('../data/queries/itemLineage', () => ({ lineageRoot: async (_db: unknown, id: string) => id }));
 vi.mock('../data/ids', () => ({ deterministicIdFor: async (key: string) => `id-${key}` }));
 
-const { addToGroup, changeOccurrence, deleteFollowing, removeFromGroup, splitItem } = await import('./actions');
+const { addToGroup, changeOccurrence, deleteFollowing, removeEntryCode, removeFromGroup, setEntryCode, splitItem } = await import('./actions');
 
 const weekly: MirrorItem = {
   doc: {
@@ -103,6 +103,18 @@ describe('group membership', () => {
     expect(ops).toMatchObject([
       { kind: 'contact.group.addMember', aggregate: 'contact.group', aggregateId: 'g-1', groupId: 'g-1', contactId: 'c-1' },
       { kind: 'contact.group.removeMember', aggregate: 'contact.group', aggregateId: 'g-1', groupId: 'g-1', contactId: 'c-1' },
+    ]);
+  });
+});
+
+describe('door codes', () => {
+  it('queues a set and a remove on the place, naming the resident', async () => {
+    await setEntryCode('p-1', 'c-1', { id: 'k-1', label: 'Port', code: '1234', note: null });
+    await removeEntryCode('p-1', 'c-1', 'k-1');
+    const ops = fx.enqueue.mock.calls.flatMap(([ops]) => ops as ClientOp[]);
+    expect(ops).toMatchObject([
+      { kind: 'contact.placeEntry.setCode', aggregate: 'contact.placeEntry', aggregateId: 'p-1', placeId: 'p-1', contactId: 'c-1', codeId: 'k-1' },
+      { kind: 'contact.placeEntry.removeCode', aggregate: 'contact.placeEntry', aggregateId: 'p-1', placeId: 'p-1', contactId: 'c-1', codeId: 'k-1' },
     ]);
   });
 });

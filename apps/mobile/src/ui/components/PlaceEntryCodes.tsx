@@ -6,7 +6,7 @@ import { usePlaceEntry, useResidencyRows } from '../../state/useResidencies';
 import { spacing } from '../theme';
 
 /** A place's door codes from the mirror, editable offline while someone you can see lives there now. */
-export function PlaceEntryCodes({ placeId }: { placeId: string | null | undefined }) {
+export function PlaceEntryCodes({ placeId, contactId }: { placeId: string | null | undefined; contactId: string }) {
   const { codes, canAdd } = usePlaceEntry(placeId, useResidencyRows());
   if (!placeId || !canAdd) return null;
   return (
@@ -14,8 +14,8 @@ export function PlaceEntryCodes({ placeId }: { placeId: string | null | undefine
       <EntryCodes
         codes={codes}
         editable
-        onSave={(code) => void setEntryCode(placeId, code).catch(() => toastError('Could not save the door code.'))}
-        onRemove={(codeId) => void removeEntryCode(placeId, codeId).catch(() => toastError('Could not remove the door code.'))}
+        onSave={(code) => void setEntryCode(placeId, contactId, code).catch(() => toastError('Could not save the door code.'))}
+        onRemove={(codeId) => void removeEntryCode(placeId, contactId, codeId).catch(() => toastError('Could not remove the door code.'))}
       />
     </View>
   );

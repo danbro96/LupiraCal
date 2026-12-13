@@ -1,6 +1,7 @@
 import type { Tx } from '@danbro96/lupira-expo-sqlite/types';
 import type { SyncEngine } from '@danbro96/lupira-sync-engine/engine';
 import { getMeta, setMeta } from '@danbro96/lupira-sync-engine/metaStore';
+import * as Sentry from '@sentry/react-native';
 import { occurrenceKey } from '@lupira/cal-domain/seriesOccurrences';
 import { v7 as uuidv7 } from 'uuid';
 import type { AddressHint, BridgeInboxRow, BridgeSyncResult } from '../../modules/lupira-bridge/src';
@@ -166,13 +167,19 @@ export async function removeBridgeAccount(): Promise<void> {
   markBridgeDirty();
 }
 
-/** Empties the stock apps for a sign-out or another account; the integration stays as the user set it. */
+/** Empties the stock apps for a sign-out or another account; the integration stays as the user set it. Only the
+ *  removal throws: a failed re-add is reported and left to the next start's account repair. */
 export async function resetBridge(): Promise<void> {
-  if (await bridgeEnabled()) {
-    await removeBridgeAccount();
-    await ensureBridgeAccount();
-  } else {
+  if (!(await bridgeEnabled())) {
     await writeMeta(BRIDGE_GENERATION_KEY, uuidv7());
+    return;
+  }
+  await removeBridgeAccount();
+  try {
+    await ensureBridgeAccount();
+  } catch (e) {
+    logDebug('bridge', `re-adding the account failed: ${String(e)}`);
+    Sentry.captureException(e, { tags: { area: 'bridge' } });
   }
 }
 

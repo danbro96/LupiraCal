@@ -248,11 +248,11 @@ export async function removeFromGroup(groupId: string, contactId: string): Promi
   await submit({ kind: 'contact.group.removeMember', groupId, contactId, ...group(groupId) });
 }
 
-export async function setEntryCode(placeId: string, code: { id: string | null; label: string; code: string; note: string | null }): Promise<void> {
+export async function setEntryCode(placeId: string, contactId: string, code: { id: string | null; label: string; code: string; note: string | null }): Promise<void> {
   const codeId = code.id ?? uuidv7();
-  await submit({ kind: 'contact.placeEntry.setCode', placeId, codeId, label: code.label, code: code.code, note: code.note, ...placeEntry(placeId) });
+  await submit({ kind: 'contact.placeEntry.setCode', placeId, contactId, codeId, label: code.label, code: code.code, note: code.note, ...placeEntry(placeId) });
 }
 
-export async function removeEntryCode(placeId: string, codeId: string): Promise<void> {
-  await submit({ kind: 'contact.placeEntry.removeCode', placeId, codeId, ...placeEntry(placeId) });
+export async function removeEntryCode(placeId: string, contactId: string, codeId: string): Promise<void> {
+  await submit({ kind: 'contact.placeEntry.removeCode', placeId, contactId, codeId, ...placeEntry(placeId) });
 }

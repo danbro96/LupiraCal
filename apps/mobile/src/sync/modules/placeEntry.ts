@@ -16,5 +16,5 @@ export const placeEntryModule: AggregateModule<PlaceEntryDoc, null, ClientOp, Pl
   },
   reduce: applyPlaceEntryOp,
   replay: replayOp,
-  holdKeyOf: (op) => ('placeId' in op ? op.placeId : op.aggregateId),
+  holdKeyOf: (op) => ('contactId' in op ? op.contactId : op.aggregateId),
 };

@@ -30,8 +30,8 @@ export const useAuth = createAuthStore({
   onAccountChange: async () => {
     await notifications.cancelAll();
     await engine.wipe();
-    await resetBridge();
     queryClient.clear();
+    await resetBridge();
   },
   // A throw here aborts sign-out, and a broken bridge must not keep the user signed in.
   beforeSignOut: async (reason) => {

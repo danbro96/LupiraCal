@@ -28,7 +28,10 @@ export function useContactRelations(id: string) {
 
 export function usePartnerIds(contactIds: readonly string[]): ReadonlySet<string> {
   const ids = [...contactIds].sort();
-  return useQuery(mirrorQuery([Aggregate.relationship, 'partners', ...ids], async () => partnersOf(await readyDb(), ids))).data ?? NO_PARTNERS;
+  return useQuery({
+    ...mirrorQuery([Aggregate.relationship, 'partners', ...ids], async () => partnersOf(await readyDb(), ids)),
+    enabled: ids.length > 0,
+  }).data ?? NO_PARTNERS;
 }
 
 const NO_PARTNERS: ReadonlySet<string> = new Set();

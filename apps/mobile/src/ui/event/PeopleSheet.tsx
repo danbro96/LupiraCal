@@ -14,7 +14,6 @@ import { ICONS } from '../icons';
 import { spacing } from '../theme';
 
 const LIST_LIMIT = 50;
-const NO_PARTNERS: ReadonlySet<string> = new Set();
 
 /** Contacts come from the offline mirror; the ranking by who you meet most is online and fails open to
  *  alphabetical. Picks apply live — the editor's Save sends the invites — and clear the search, keeping the
@@ -28,16 +27,16 @@ export function PeopleSheet({ selected, me, onChange, onDismiss }: {
 }) {
   const { data: contacts } = useContactList();
   const { data: summary } = useParticipationSummary(true);
-  const partnerIds = usePartnerIds(selected);
   const [q, setQ] = useState('');
 
   const ranked = rankByInteraction(contacts ?? [], summary);
   const byId = new Map((contacts ?? []).map((row) => [row.id, row]));
   const terms = searchTerms(q);
   const term = terms.length > 0;
+  const partnerIds = usePartnerIds(term ? [] : selected);
   const { partners, others } = withPartnersFirst(
     ranked.filter((row) => row.id !== me && !selected.includes(row.id) && matchesTerms(terms, row.displayName, row.doc.nickname)),
-    term ? NO_PARTNERS : partnerIds,
+    partnerIds,
   );
   const candidates = others.slice(0, LIST_LIMIT);
 

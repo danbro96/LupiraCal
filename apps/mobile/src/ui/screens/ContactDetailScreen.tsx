@@ -170,13 +170,13 @@ export function ContactDetailScreen() {
       {currentAddresses.map((a, i) => (
         <View key={`now-${i}`}>
           <PlaceTile placeId={a.placeId} meta={addressMeta(a)} directions />
-          <PlaceEntryCodes placeId={a.placeId} />
+          <PlaceEntryCodes placeId={a.placeId} contactId={contactId} />
         </View>
       ))}
       {parentsHomes.map((p) => (
         <View key={`parents-${p.placeId}`}>
           <PlaceTile placeId={p.placeId} meta={p.label} directions />
-          <PlaceEntryCodes placeId={p.placeId} />
+          <PlaceEntryCodes placeId={p.placeId} contactId={p.contactIds[0]} />
         </View>
       ))}
       {otherAddresses.length > 0 && (

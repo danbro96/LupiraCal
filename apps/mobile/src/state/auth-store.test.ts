@@ -56,9 +56,9 @@ describe('auth store', () => {
     expect(wipe).toHaveBeenCalledTimes(2);
   });
 
-  it('empties the stock apps after the mirror and before the cache on an account change', async () => {
+  it('wipes the mirror, then the cache, then the stock apps on an account change', async () => {
     await useAuth.getState().setSession({ accessToken: 'anna@test', expiresIn: 3600 });
-    expect(order).toEqual(['cancelAll', 'wipe', 'resetBridge', 'clear']);
+    expect(order).toEqual(['cancelAll', 'wipe', 'clear', 'resetBridge']);
   });
 
   it('empties the stock apps on sign-out but not when the session expires', async () => {
@@ -84,12 +84,14 @@ describe('auth store', () => {
     expect(captureException).toHaveBeenCalledWith(fault, { tags: { area: 'bridge' } });
   });
 
-  it('stops the sign-in when emptying the stock apps fails on an account change', async () => {
+  it('stops the sign-in when emptying the stock apps fails on an account change, with the cache already cleared', async () => {
     await useAuth.getState().setSession({ accessToken: 'anna@test', expiresIn: 3600 });
     await useAuth.getState().clearSession();
+    clear.mockClear();
     resetBridge.mockRejectedValueOnce(new Error('ERR_ACCOUNT'));
 
     await expect(useAuth.getState().setSession({ accessToken: 'bo@test', expiresIn: 3600 })).rejects.toThrow('ERR_ACCOUNT');
     expect(useAuth.getState().user).toBeNull();
+    expect(clear).toHaveBeenCalledTimes(1);
   });
 });

@@ -223,7 +223,7 @@ describe('residency replay', () => {
 
 describe('door code replay', () => {
   const at = {
-    aggregate: 'contact.placeEntry', aggregateId: 'p-1', placeId: 'p-1', codeId: 'k-1',
+    aggregate: 'contact.placeEntry', aggregateId: 'p-1', placeId: 'p-1', contactId: 'anna', codeId: 'k-1',
     occurredAt: '2026-11-11T12:00:00Z', commandId: '0192f0c4-0000-7000-8000-000000000030',
   } as const;
 

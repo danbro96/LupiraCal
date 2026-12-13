@@ -75,8 +75,8 @@ export type ClientOp = Base & (
   | { kind: 'contact.group.addMember'; groupId: string; contactId: string }
   | { kind: 'contact.group.removeMember'; groupId: string; contactId: string }
   /** `codeId` is minted on add, so an edit or remove queued behind it names the same code. */
-  | { kind: 'contact.placeEntry.setCode'; placeId: string; codeId: string; label: string; code: string; note: string | null }
-  | { kind: 'contact.placeEntry.removeCode'; placeId: string; codeId: string }
+  | { kind: 'contact.placeEntry.setCode'; placeId: string; contactId: string; codeId: string; label: string; code: string; note: string | null }
+  | { kind: 'contact.placeEntry.removeCode'; placeId: string; contactId: string; codeId: string }
 );
 
 export type OpKind = ClientOp['kind'];

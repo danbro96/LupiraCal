@@ -441,7 +441,7 @@ describe('applyContactGroupOp', () => {
 });
 
 describe('applyPlaceEntryOp', () => {
-  const at = { aggregate: 'contact.placeEntry', aggregateId: 'p-1', placeId: 'p-1', occurredAt: T(1) } as const;
+  const at = { aggregate: 'contact.placeEntry', aggregateId: 'p-1', placeId: 'p-1', contactId: 'anna', occurredAt: T(1) } as const;
   const set = (codeId: string, label: string, code: string, n: number, note: string | null = null): ClientOp =>
     ({ ...at, kind: 'contact.placeEntry.setCode', codeId, label, code, note, commandId: cmd(n) });
   const remove = (codeId: string, n: number): ClientOp => ({ ...at, kind: 'contact.placeEntry.removeCode', codeId, commandId: cmd(n) });

@@ -85,13 +85,14 @@ export function AttendeesPanel({ item }: { item: CalendarItemDto }) {
   // Most-met contacts first, after the attendees' spouses and partners; fail-open — while the summary loads (or
   // errors) the list stays alphabetical.
   const { data: summary } = useGetParticipationSummary();
-  const { data: relationships } = useListRelationships();
+  const attendeeIds = item.attendees.map((a) => a.contactId);
+  const { data: relationships } = useListRelationships({ query: { enabled: attendeeIds.length > 0 } });
   const { partners, others } = withPartnersFirst(
     rankByInteraction(
       (contacts ?? []).filter((c) => c.id !== me && !item.attendees.some((a) => a.contactId === c.id)),
       summary,
     ),
-    partnerIds(relationships ?? [], item.attendees.map((a) => a.contactId)),
+    partnerIds(relationships ?? [], attendeeIds),
   );
   const invitable = [...partners, ...others];
   const joinSelf = () => {
