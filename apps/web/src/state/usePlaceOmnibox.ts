@@ -59,7 +59,7 @@ export function usePlaceOmnibox(ctx: PlaceContext, { initialText = '', onResolve
     switch (cmd.kind) {
       case 'geocode':
         queryClient
-          .fetchQuery(getForwardGeocodeQueryOptions({
+          .query(getForwardGeocodeQueryOptions({
             q: cmd.q, intent: GeocodeIntent.Typeahead, nearLat: near?.lat, nearLon: near?.lon, limit: ADDRESS_SEARCH_LIMIT,
           }))
           .then((found) => {

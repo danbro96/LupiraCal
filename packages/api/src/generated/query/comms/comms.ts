@@ -5,16 +5,21 @@
  * OpenAPI spec version: v1
  */
 import {
+  useInfiniteQuery,
   useQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
+  DefinedUseInfiniteQueryResult,
   DefinedUseQueryResult,
+  InfiniteData,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseInfiniteQueryOptions,
+  UseInfiniteQueryResult,
   UseQueryOptions,
   UseQueryResult
 } from '@tanstack/react-query';
@@ -199,11 +204,84 @@ export const listTopics = async (params?: ListTopicsParams, options?: Parameters
 
 
 
+export const getListTopicsInfiniteQueryKey = (params?: ListTopicsParams,) => {
+    return [
+    'infinite', 'comms-api','topics', ...(params ? [params] : [])
+    ] as const;
+    }
+
 export const getListTopicsQueryKey = (params?: ListTopicsParams,) => {
     return [
     'comms-api','topics', ...(params ? [params] : [])
     ] as const;
     }
+
+
+export const getListTopicsInfiniteQueryOptions = <TData = InfiniteData<Awaited<ReturnType<typeof listTopics>>, ListTopicsParams['cursor']>, TError = ProblemDetails>(params?: ListTopicsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof listTopics>>, TError, TData, QueryKey, ListTopicsParams['cursor']>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListTopicsInfiniteQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTopics>>, QueryKey, ListTopicsParams['cursor']> = ({ signal, pageParam }) => listTopics({...params, 'cursor': pageParam ?? params?.['cursor']}, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseInfiniteQueryOptions<Awaited<ReturnType<typeof listTopics>>, TError, TData, QueryKey, ListTopicsParams['cursor']> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListTopicsInfiniteQueryResult = NonNullable<Awaited<ReturnType<typeof listTopics>>>
+export type ListTopicsInfiniteQueryError = ProblemDetails
+
+
+/** @summary List topics by status and/or contact (poll alternative to closed-topic push). */
+export function useListTopicsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof listTopics>>, ListTopicsParams['cursor']>, TError = ProblemDetails>(
+ params: undefined |  ListTopicsParams, options: { query:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof listTopics>>, TError, TData, QueryKey, ListTopicsParams['cursor']>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listTopics>>,
+          TError,
+          Awaited<ReturnType<typeof listTopics>>, QueryKey
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List topics by status and/or contact (poll alternative to closed-topic push). */
+export function useListTopicsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof listTopics>>, ListTopicsParams['cursor']>, TError = ProblemDetails>(
+ params?: ListTopicsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof listTopics>>, TError, TData, QueryKey, ListTopicsParams['cursor']>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listTopics>>,
+          TError,
+          Awaited<ReturnType<typeof listTopics>>, QueryKey
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List topics by status and/or contact (poll alternative to closed-topic push). */
+export function useListTopicsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof listTopics>>, ListTopicsParams['cursor']>, TError = ProblemDetails>(
+ params?: ListTopicsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof listTopics>>, TError, TData, QueryKey, ListTopicsParams['cursor']>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List topics by status and/or contact (poll alternative to closed-topic push). */
+export function useListTopicsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof listTopics>>, ListTopicsParams['cursor']>, TError = ProblemDetails>(
+ params?: ListTopicsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof listTopics>>, TError, TData, QueryKey, ListTopicsParams['cursor']>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListTopicsInfiniteQueryOptions(params,options)
+
+  const query = useInfiniteQuery(queryOptions, queryClient) as  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
 
 
 export const getListTopicsQueryOptions = <TData = Awaited<ReturnType<typeof listTopics>>, TError = ProblemDetails>(params?: ListTopicsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTopics>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}

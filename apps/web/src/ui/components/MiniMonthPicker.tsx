@@ -5,7 +5,8 @@ import Popover from '@mui/material/Popover';
 import Typography from '@mui/material/Typography';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import { addMonths, fmtMonthTitle, isToday, monthMatrix, sameDay, startOfMonth } from '@danbro96/lupira-domain-core/time';
+import { fmtDay, monthMatrix, today } from '@danbro96/lupira-domain-core/temporal';
+import { localDateOf, plainDateOfLocal } from '@lupira/cal-domain/localDate';
 
 interface Props {
   /** The date to highlight as current. */
@@ -21,8 +22,10 @@ const GRID = { display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '2px
 
 /** Small month calendar for jumping the day/week view to any date (keeps the current view). */
 export function MiniMonthPicker({ selected, anchorEl, onPick, onClose }: Props) {
-  const [cursor, setCursor] = useState(() => startOfMonth(selected));
+  const [cursor, setCursor] = useState(() => plainDateOfLocal(selected).toPlainYearMonth());
   const weeks = monthMatrix(cursor);
+  const selectedDay = plainDateOfLocal(selected);
+  const todayDate = today();
 
   return (
     <Popover
@@ -38,11 +41,11 @@ export function MiniMonthPicker({ selected, anchorEl, onPick, onClose }: Props) 
       }}
     >
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 0.5 }}>
-        <IconButton onClick={() => setCursor(addMonths(cursor, -1))} aria-label="Previous month">
+        <IconButton onClick={() => setCursor(cursor.subtract({ months: 1 }))} aria-label="Previous month">
           <ChevronLeftIcon fontSize="small" />
         </IconButton>
-        <Typography sx={{ fontSize: 14, fontWeight: 700 }}>{fmtMonthTitle(cursor)}</Typography>
-        <IconButton onClick={() => setCursor(addMonths(cursor, 1))} aria-label="Next month">
+        <Typography sx={{ fontSize: 14, fontWeight: 700 }}>{fmtDay(cursor.toPlainDate({ day: 1 }), { month: 'long', year: 'numeric' })}</Typography>
+        <IconButton onClick={() => setCursor(cursor.add({ months: 1 }))} aria-label="Next month">
           <ChevronRightIcon fontSize="small" />
         </IconButton>
       </Box>
@@ -57,22 +60,22 @@ export function MiniMonthPicker({ selected, anchorEl, onPick, onClose }: Props) 
           </Typography>
         ))}
         {weeks.flat().map((day) => {
-          const outside = day.getMonth() !== cursor.getMonth();
-          const chosen = sameDay(day, selected);
-          const today = isToday(day);
+          const outside = day.month !== cursor.month;
+          const chosen = day.equals(selectedDay);
+          const isTodayCell = day.equals(todayDate);
           return (
             <IconButton
-              key={day.toISOString()}
-              onClick={() => onPick(day)}
+              key={day.toString()}
+              onClick={() => onPick(localDateOf(day))}
               sx={{
                 aspectRatio: '1',
                 fontSize: 13,
-                color: outside ? 'text.disabled' : today ? 'primary.main' : 'text.primary',
-                fontWeight: today ? 700 : 400,
+                color: outside ? 'text.disabled' : isTodayCell ? 'primary.main' : 'text.primary',
+                fontWeight: isTodayCell ? 700 : 400,
                 ...(chosen && { bgcolor: 'primary.main', color: 'primary.contrastText' }),
               }}
             >
-              {day.getDate()}
+              {day.day}
             </IconButton>
           );
         })}

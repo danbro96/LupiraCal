@@ -7,12 +7,12 @@ import {
   fmtDayTitle,
   fmtMonthTitle,
   fmtWeekRange,
-  monthMatrix,
   parseYmd,
   startOfDay,
-  startOfWeek,
   ymd,
 } from '@danbro96/lupira-domain-core/time';
+import { monthMatrix, startOfWeek } from '@danbro96/lupira-domain-core/temporal';
+import { localDateOf, plainDateOfLocal } from '@lupira/cal-domain/localDate';
 import { readPref, writePref } from '../../state/localPrefs';
 
 export type CalendarView = 'month' | 'week' | 'day';
@@ -45,10 +45,10 @@ export function useCalendarRange({ defaultView, weekDayCount, rememberAs }: {
     });
   };
 
-  const weeks = useMemo(() => monthMatrix(date), [date]);
+  const weeks = useMemo(() => monthMatrix(Temporal.PlainYearMonth.from(ymd(date).slice(0, 7))).map((w) => w.map(localDateOf)), [date]);
   const days = useMemo(() => {
     if (view === 'month') return weeks.flat();
-    if (view === 'week') return weekDayCount === 7 ? daysFrom(startOfWeek(date), 7) : daysFrom(date, weekDayCount);
+    if (view === 'week') return weekDayCount === 7 ? daysFrom(localDateOf(startOfWeek(plainDateOfLocal(date))), 7) : daysFrom(date, weekDayCount);
     return [date];
   }, [view, date, weeks, weekDayCount]);
   const range = useMemo(() => ({ start: days[0], end: addDays(days[days.length - 1], 1) }), [days]);

@@ -1,4 +1,6 @@
-import { addDays, addMonths, fmtMonthTitle, fmtWeekRange, startOfWeek, ymd } from '@danbro96/lupira-domain-core/time';
+import { startOfWeek } from '@danbro96/lupira-domain-core/temporal';
+import { addDays, addMonths, fmtMonthTitle, fmtWeekRange, ymd } from '@danbro96/lupira-domain-core/time';
+import { localDateOf, plainDateOfLocal } from '@lupira/cal-domain/localDate';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useState } from 'react';
@@ -28,7 +30,7 @@ export function CalendarScreen() {
   const [anchor, setAnchor] = useState(() => new Date());
   const [jump, setJump] = useState<CalendarJump>({ seq: 0, toNow: false });
 
-  const weekStart = startOfWeek(anchor);
+  const weekStart = localDateOf(startOfWeek(plainDateOfLocal(anchor)));
   const title = mode === 'month' ? fmtMonthTitle(anchor) : fmtWeekRange(weekStart, addDays(weekStart, 6));
 
   // Functional: two quick swipes can both land before a re-render.

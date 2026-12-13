@@ -17,10 +17,8 @@ export function DateField({ value, onChange, placeholder = 'Set date', weekday =
       value: shown ? new Date(`${shown}T12:00:00`) : new Date(),
       mode: 'date',
       ...(nullLabel && value ? { neutralButton: { label: nullLabel } } : {}),
-      onChange: (e, d) => {
-        if (e.type === 'neutralButtonPressed') onChange('');
-        else if (e.type === 'set' && d) onChange(ymd(d));
-      },
+      onValueChange: (_, d) => onChange(ymd(d)),
+      onNeutralButtonPress: () => onChange(''),
     });
   return (
     <PickerButton

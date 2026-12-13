@@ -1,7 +1,8 @@
 import { isRedDay } from '@lupira/cal-domain/holidays';
 import { compareDayEntries, pickShown } from '@lupira/cal-domain/occurrences';
 import { displayTitle } from '@danbro96/lupira-domain-events/itemLabels';
-import { isToday, monthMatrix, parseYmd, weekdayNames, ymd } from '@danbro96/lupira-domain-core/time';
+import { monthMatrix, today } from '@danbro96/lupira-domain-core/temporal';
+import { weekdayNames } from '@danbro96/lupira-domain-core/time';
 import { textOn } from '@danbro96/lupira-tokens-core/contrast';
 import { memo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -47,9 +48,10 @@ export const MonthView = memo(function MonthView({ monthKey, selectedDay, onSele
   onSelectDay: (day: string) => void;
 }) {
   const c = useColors();
-  const anchor = parseYmd(`${monthKey}-01`);
-  const weeks = monthMatrix(anchor);
-  const dayKeys = weeks.flat().map(ymd);
+  const month = Temporal.PlainYearMonth.from(monthKey);
+  const weeks = monthMatrix(month);
+  const dayKeys = weeks.flat().map((d) => d.toString());
+  const todayDate = today();
   const { rows } = useOverlappingOccurrences(dayKeys);
   const taskRows = useTaskDeadlines(dayKeys);
   const colorOf = useCalendarColors();
@@ -89,7 +91,7 @@ export const MonthView = memo(function MonthView({ monthKey, selectedDay, onSele
           onLayout={wi === 0 ? (e) => setRowH(e.nativeEvent.layout.height) : undefined}
         >
           {week.map((d) => {
-            const key = ymd(d);
+            const key = d.toString();
             const dayRows = byDay.get(key) ?? [];
             const shown = pickShown(
               dayRows,
@@ -97,9 +99,9 @@ export const MonthView = memo(function MonthView({ monthKey, selectedDay, onSele
               isProjected,
             );
             const redDay = dayRows.some(isRedDayRow);
-            const inMonth = d.getMonth() === anchor.getMonth();
+            const inMonth = d.month === month.month;
             const selected = key === selectedDay;
-            const today = isToday(d);
+            const isTodayCell = d.equals(todayDate);
             return (
               <Pressable
                 key={key}
@@ -107,21 +109,21 @@ export const MonthView = memo(function MonthView({ monthKey, selectedDay, onSele
                   styles.cell,
                   { borderColor: c.divider },
                   !inMonth && { backgroundColor: c.surface },
-                  today &&{ backgroundColor: c.primary + '14' },
+                  isTodayCell &&{ backgroundColor: c.primary + '14' },
                   selected && [styles.cellSelected, { borderColor: c.primary }],
                 ]}
                 onPress={() => onSelectDay(key)}
               >
                 {availByDay.has(key) && <AvailStrip statuses={availByDay.get(key) ?? []} style={styles.availStrip} />}
-                <View style={[styles.dayNumBadge, today && { backgroundColor: c.primary }]}>
+                <View style={[styles.dayNumBadge, isTodayCell && { backgroundColor: c.primary }]}>
                   <Text
                     style={[
                       styles.dayNum,
-                      { color: today ? c.onPrimary : redDay ? c.danger : inMonth ? c.text : c.textMuted },
-                      today && styles.dayNumToday,
+                      { color: isTodayCell ? c.onPrimary : redDay ? c.danger : inMonth ? c.text : c.textMuted },
+                      isTodayCell && styles.dayNumToday,
                     ]}
                   >
-                    {d.getDate()}
+                    {d.day}
                   </Text>
                 </View>
                 {shown.map((r) =>

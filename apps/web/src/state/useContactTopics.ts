@@ -1,6 +1,4 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
-import { getListTopicsQueryKey, listTopics } from '@lupira/cal-api/query/comms';
-import type { TopicSummaryDto } from '@lupira/cal-api/models';
+import { useListTopicsInfinite } from '@lupira/cal-api/query/comms';
 import { SETTLED_TOPIC_STATUSES } from '@lupira/cal-domain/topics';
 
 export const TOPIC_PAGE_SIZE = 50;
@@ -9,12 +7,11 @@ export const TOPIC_PAGE_SIZE = 50;
  *  the last row's — not an offset. */
 export function useContactTopics(contactId: string) {
   const params = { contactId, status: [...SETTLED_TOPIC_STATUSES], limit: TOPIC_PAGE_SIZE };
-  const query = useInfiniteQuery({
-    queryKey: [...getListTopicsQueryKey(params), 'infinite'],
-    queryFn: ({ pageParam, signal }) => listTopics({ ...params, cursor: pageParam }, { signal }),
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (last: TopicSummaryDto[]) =>
-      last.length === TOPIC_PAGE_SIZE ? last[last.length - 1].lastActivity : undefined,
+  const query = useListTopicsInfinite(params, {
+    query: {
+      initialPageParam: undefined,
+      getNextPageParam: (last) => (last.length === TOPIC_PAGE_SIZE ? last[last.length - 1].lastActivity : undefined),
+    },
   });
 
   return {

@@ -1,4 +1,5 @@
 import { isRedDay } from '@lupira/cal-domain/holidays';
+import { plainDateOfLocal } from '@lupira/cal-domain/localDate';
 import {
   clampToDay, drawnEnd, foldLanes, hiddenPerColumn, inAllDayStrip, lastDayOf, layoutColumns, packLanes, type Positioned,
 } from '@lupira/cal-domain/occurrences';
@@ -38,11 +39,9 @@ import { detach } from '@danbro96/lupira-expo-diagnostics/log';
 const MIN_HOUR_H = 16;
 const MAX_HOUR_H = 160;
 const DAY_MIN = 24 * 60;
-const DAY_MS = 86_400_000;
 const pct = (min: number) => `${(min / DAY_MIN) * 100}%` as const;
 /** Day columns are placed in percent of one week's width, counted from the view's origin day. */
 const colPct = (col: number) => `${(col / 7) * 100}%` as const;
-const dayIndex = (d: Date) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY_MS);
 
 const slotTime = (slot: number) => `${String(Math.floor(slot / 2)).padStart(2, '0')}:${slot % 2 ? '30' : '00'}`;
 const MAX_STRIP_SHARE = 0.3;
@@ -84,8 +83,8 @@ export function WeekView({ weekStart, jump, onStep, onPressOccurrence, onCreateS
     setPendingSlot(null);
   };
 
-  const [originIdx] = useState(() => dayIndex(weekStart));
-  const page = (dayIndex(weekStart) - originIdx) / 7;
+  const [origin] = useState(() => plainDateOfLocal(weekStart));
+  const page = origin.until(plainDateOfLocal(weekStart)).days / 7;
   const firstCol = page * 7 - 7;
   const days = daysFrom(addDays(weekStart, -7), 21);
   const dayKeys = days.map(ymd);

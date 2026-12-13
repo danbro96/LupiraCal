@@ -32,9 +32,7 @@ export function useCalendarHeader({ title, mode, anchor, onToday, onPickDate, on
     const pickDate = () => DateTimePickerAndroid.open({
       value: anchor,
       mode: 'date',
-      onChange: (e, d) => {
-        if (e.type === 'set' && d) onPickDate(d);
-      },
+      onValueChange: (_, d) => onPickDate(d),
     });
     navigation.setOptions({
       headerTitle: () => (

@@ -40,7 +40,7 @@ export function emptyItemForm(day?: string, time?: string, now: Date = new Date(
   };
   if (!day) return form;
   const startTime = time ?? defaultStartTime(day, now);
-  const end = wallFromMs(wallMs(day, startTime) + HOUR_MS);
+  const end = wallFields(wallOf(day, startTime).add({ hours: 1 }));
   return { ...form, startDay: day, startTime, endDay: end.day, endTime: end.time };
 }
 
@@ -58,7 +58,7 @@ export function withSchedule<F extends ItemForm>(form: F, field: ScheduleField, 
   const next = { ...form, [field]: value };
   if (field === 'endDay' || field === 'endTime') {
     if (form.isAllDay || !value || !form.startDay || !form.startTime) return next;
-    if (field === 'endDay' && !form.endTime) next.endTime = wallFromMs(wallMs(form.startDay, form.startTime) + HOUR_MS).time;
+    if (field === 'endDay' && !form.endTime) next.endTime = wallFields(wallOf(form.startDay, form.startTime).add({ hours: 1 })).time;
     // An end time alone reads as the same evening, or past midnight when it's not after the start.
     if (field === 'endTime' && !form.endDay) next.endDay = value > form.startTime ? form.startDay : addDaysYmd(form.startDay, 1);
     return next;
@@ -70,12 +70,12 @@ export function withSchedule<F extends ItemForm>(form: F, field: ScheduleField, 
   }
   if (!next.startDay || !next.startTime) return next;
   if (form.startDay && form.startTime && form.endDay && form.endTime) {
-    const delta = wallMs(next.startDay, next.startTime) - wallMs(form.startDay, form.startTime);
-    const end = wallFromMs(wallMs(form.endDay, form.endTime) + delta);
+    const delta = wallOf(form.startDay, form.startTime).until(wallOf(next.startDay, next.startTime));
+    const end = wallFields(wallOf(form.endDay, form.endTime).add(delta));
     return { ...next, endDay: end.day, endTime: end.time };
   }
   if (!next.endDay && !next.endTime) {
-    const end = wallFromMs(wallMs(next.startDay, next.startTime) + HOUR_MS);
+    const end = wallFields(wallOf(next.startDay, next.startTime).add({ hours: 1 }));
     return { ...next, endDay: end.day, endTime: end.time };
   }
   return next;
@@ -92,7 +92,7 @@ export function withAllDay<F extends ItemForm>(form: F, isAllDay: boolean): F {
     return { ...form, isAllDay, startTime: '', endTime: '', endDay };
   }
   if (!form.startDay) return { ...form, isAllDay, endDay: '' };
-  const end = wallFromMs(wallMs(form.startDay, '09:00') + HOUR_MS);
+  const end = wallFields(wallOf(form.startDay, '09:00').add({ hours: 1 }));
   return { ...form, isAllDay, startTime: '09:00', endDay: end.day, endTime: end.time };
 }
 
@@ -150,7 +150,7 @@ export function movedEnd(startIso: string, endIso: string, newStartIso: string, 
   const before = isoToWall(startIso, zone);
   const after = isoToWall(newStartIso, zone);
   const end = isoToWall(endIso, zone);
-  const moved = wallFromMs(wallMs(end.day, end.time) + wallMs(after.day, after.time) - wallMs(before.day, before.time));
+  const moved = wallFields(wallOf(end.day, end.time).add(wallOf(before.day, before.time).until(wallOf(after.day, after.time))));
   return wallToIso(moved.day, moved.time, zone);
 }
 
@@ -168,29 +168,19 @@ export function parseList(csv: string): string[] {
 }
 
 export function addDaysYmd(day: string, n: number): string {
-  return wallFromMs(wallMs(day, '00:00') + n * DAY_MS).day;
+  return Temporal.PlainDate.from(day).add({ days: n }).toString();
 }
 
-/** Zone-free wall-clock arithmetic: the fields as ms read as if UTC. */
-function wallMs(day: string, time: string): number {
-  const [y, m, d] = day.split('-').map(Number);
-  const [hh, mm] = time.split(':').map(Number);
-  return Date.UTC(y, m - 1, d, hh, mm);
+function wallOf(day: string, time: string): Temporal.PlainDateTime {
+  return Temporal.PlainDateTime.from(`${day}T${time}`);
 }
 
-function wallFromMs(ms: number): { day: string; time: string } {
-  const d = new Date(ms);
-  return {
-    day: `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`,
-    time: `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`,
-  };
+function wallFields(wall: Temporal.PlainDateTime): { day: string; time: string } {
+  return { day: wall.toPlainDate().toString(), time: wall.toPlainTime().toString({ smallestUnit: 'minute' }) };
 }
 
 function daysBetween(from: string, to: string): number {
-  return Math.round((wallMs(to, '00:00') - wallMs(from, '00:00')) / DAY_MS);
+  return Temporal.PlainDate.from(from).until(to).days;
 }
-
-const HOUR_MS = 3_600_000;
-const DAY_MS = 86_400_000;
 
 const pad = (n: number) => String(n).padStart(2, '0');

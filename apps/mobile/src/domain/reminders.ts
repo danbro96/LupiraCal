@@ -50,12 +50,12 @@ export const contactUrl = (contactId: string) => `lupiracalendar://contact/${con
 const APP_URL = 'lupiracalendar://';
 
 export function addDays(day: string, n: number): string {
-  return new Date(dayMs(day) + n * DAY).toISOString().slice(0, 10);
+  return Temporal.PlainDate.from(day).add({ days: n }).toString();
 }
 
 const dayMs = (day: string) => Date.parse(`${day}T00:00:00Z`);
 const minutesOf = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
-const daysBetween = (from: string, to: string) => Math.round((dayMs(to) - dayMs(from)) / DAY);
+const daysBetween = (from: string, to: string) => Temporal.PlainDate.from(from).until(to).days;
 
 export const todayIn = (now: Date, zone: string) => instantToWall(now.toISOString(), zone).day;
 
@@ -72,8 +72,8 @@ export function dayLabel(day: string, refDay: string): string {
   const diff = daysBetween(refDay, day);
   if (diff === 0) return 'Today';
   if (diff === 1) return 'Tomorrow';
-  const d = new Date(dayMs(day));
-  return `${WEEKDAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
+  const d = Temporal.PlainDate.from(day);
+  return `${WEEKDAYS[d.dayOfWeek % 7]} ${d.day} ${MONTHS[d.month - 1]}`;
 }
 
 /** When an occurrence starts, read on the day `at` falls in. */

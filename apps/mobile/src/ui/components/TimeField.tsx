@@ -15,10 +15,8 @@ export function TimeField({ value, onChange, placeholder = 'Set time', clearable
     }
     DateTimePickerAndroid.open({ value: base, mode: 'time', is24Hour: true,
       ...(nullLabel && value ? { neutralButton: { label: nullLabel } } : {}),
-      onChange: (e, d) => {
-        if (e.type === 'neutralButtonPressed') onChange('');
-        else if (e.type === 'set' && d) onChange(hhmm(d));
-      },
+      onValueChange: (_, d) => onChange(hhmm(d)),
+      onNeutralButtonPress: () => onChange(''),
     });
   };
   return (
