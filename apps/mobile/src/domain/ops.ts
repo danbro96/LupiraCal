@@ -116,3 +116,7 @@ export const OP_LABELS: Record<OpKind, string> = {
   'contact.placeEntry.setCode': 'Save door code',
   'contact.placeEntry.removeCode': 'Remove door code',
 };
+
+export function opForDisplay(op: ClientOp): unknown {
+  return op.kind === 'contact.placeEntry.setCode' ? { ...op, code: '••••' } : op;
+}

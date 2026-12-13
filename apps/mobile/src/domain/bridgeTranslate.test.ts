@@ -253,7 +253,7 @@ describe('publishedAddresses', () => {
     const out = publishedAddresses(
       [residency('r1'), residency('r2'), residency('r3', { movedOut: { year: 2020 } }), residency('r4')],
       (id) => places[id] ?? null,
-      new Date(2026, 9, 13),
+      Temporal.PlainDate.from('2026-10-13'),
     );
     expect(out).toEqual([{ residencyId: 'r1', text: 'Storgatan 1, 341 30 Ljungby' }, { residencyId: 'r2', text: 'Stugan' }]);
   });

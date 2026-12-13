@@ -236,7 +236,7 @@ export const HINT_PREFIX = 'hint:';
 /** Current residencies with a looked-up place, as the publisher shows them: the address, else the place's name. */
 export function publishedAddresses(
   residencies: readonly ResidencyDoc[], placeOf: (placeId: string) => { name?: string | null; formattedAddress?: string | null } | null,
-  today = new Date(),
+  today?: Temporal.PlainDate,
 ): PublishedAddress[] {
   return residencies.flatMap((r) => {
     if (residencyStatus(r.movedIn ?? null, r.movedOut ?? null, today) !== 'active') return [];

@@ -3,7 +3,7 @@ import type { PlaceDto, PlaceUsageDto } from '@lupira/cal-api/models';
 import type { ContactAddressRow } from '@danbro96/lupira-domain-contacts/residents';
 import { currentHomes, predictionSources, sourcePlaceIds, toPlaceUsage } from './placeSources';
 
-const today = new Date('2026-10-12T12:00:00Z');
+const today = Temporal.PlainDate.from('2026-10-12');
 const row = (contactId: string, placeId: string, extra: Partial<ContactAddressRow> = {}): ContactAddressRow =>
   ({ contactId, displayName: contactId, placeId, addressType: 'Home', ...extra });
 const place = (id: string, extra: Partial<PlaceDto> = {}) =>

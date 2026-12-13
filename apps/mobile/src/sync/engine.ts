@@ -1,7 +1,7 @@
 import { invalidateOnChange } from '@danbro96/lupira-expo-query/invalidateOnChange';
 import type { Db } from '@danbro96/lupira-expo-sqlite/types';
 import { createSyncEngine } from '@danbro96/lupira-sync-engine/engine';
-import * as Sentry from '@sentry/react-native';
+import { reportOnce } from '@danbro96/lupira-expo-diagnostics/log';
 import { getDb } from '../data/db/expoDb';
 import { expoNotificationPort } from '../data/notifications/port';
 import { residencyPlaceIds } from '../data/queries/residencies';
@@ -75,7 +75,7 @@ export const engine = createSyncEngine({
 export const notifications = createNotifier({
   db: readyDb,
   port: expoNotificationPort,
-  onError: (e) => Sentry.captureException(e, { tags: { area: 'notifications' } }),
+  onError: (e) => reportOnce(e, 'notifications'),
 });
 
 /** The database once the kernel has created its tables and the modules' index tables. */

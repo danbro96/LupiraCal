@@ -1,25 +1,11 @@
-import * as Sentry from '@sentry/react-native';
-import * as Crypto from 'expo-crypto';
 import { createAuthStore } from '@danbro96/lupira-expo-oidc/authStore';
-import { logDebug, detach } from '@danbro96/lupira-expo-diagnostics/log';
+import { logDebug, detach, reportOnce } from '@danbro96/lupira-expo-diagnostics/log';
+import { setSentryUser } from '@danbro96/lupira-expo-diagnostics/sentryUser';
 import { DEFAULT_API_URL, DEFAULT_AUTH_MODE } from '../config';
 import { oidc } from '../data/auth/oidc';
 import { resetBridge } from '../sync/bridge';
 import { engine, notifications } from '../sync/engine';
 import { queryClient } from '../sync/queryClient';
-
-/** Pseudonymous Sentry identity: SHA-256 of the email (sendDefaultPii is off). Null clears it. */
-async function setSentryUser(sub: string | null): Promise<void> {
-  if (!sub) {
-    Sentry.setUser(null);
-    return;
-  }
-  try {
-    Sentry.setUser({ id: await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, sub) });
-  } catch {
-    // Leave it unset rather than risk sending the raw email.
-  }
-}
 
 export const useAuth = createAuthStore({
   keyPrefix: 'lupira.calendar',
@@ -39,8 +25,7 @@ export const useAuth = createAuthStore({
     try {
       await resetBridge();
     } catch (e) {
-      logDebug('bridge', `reset on sign-out failed: ${String(e)}`);
-      Sentry.captureException(e, { tags: { area: 'bridge' } });
+      reportOnce(e, 'bridge');
     }
   },
 });

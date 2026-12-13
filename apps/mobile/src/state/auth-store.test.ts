@@ -12,11 +12,10 @@ vi.mock('expo-secure-store', () => ({
     return Promise.resolve();
   }),
 }));
-vi.mock('@danbro96/lupira-expo-diagnostics/log', () => ({ logDebug: vi.fn(), detach: vi.fn() }));
+const { reportOnce, setSentryUser } = vi.hoisted(() => ({ reportOnce: vi.fn(), setSentryUser: vi.fn(() => Promise.resolve()) }));
+vi.mock('@danbro96/lupira-expo-diagnostics/log', () => ({ logDebug: vi.fn(), detach: vi.fn(), reportOnce }));
+vi.mock('@danbro96/lupira-expo-diagnostics/sentryUser', () => ({ setSentryUser }));
 vi.mock('react-native', () => ({ AppState: { currentState: 'active', addEventListener: vi.fn(() => ({ remove: vi.fn() })) } }));
-const captureException = vi.hoisted(() => vi.fn());
-vi.mock('@sentry/react-native', () => ({ setUser: vi.fn(), captureException }));
-vi.mock('expo-crypto', () => ({ CryptoDigestAlgorithm: { SHA256: 'SHA-256' }, digestStringAsync: vi.fn(() => Promise.resolve('hash')) }));
 vi.mock('../data/auth/oidc', () => ({ oidc: { refreshTokens: vi.fn() } }));
 vi.mock('@danbro96/lupira-expo-oidc/oidc', () => ({ decodeJwt: (t: string) => ({ email: t }) }));
 const { order, wipe, resetBridge, cancelAll, clear } = vi.hoisted(() => {
@@ -56,6 +55,15 @@ describe('auth store', () => {
     expect(wipe).toHaveBeenCalledTimes(2);
   });
 
+  it('names the Sentry user after the account and clears it on sign-out', async () => {
+    setSentryUser.mockClear();
+    await useAuth.getState().setSession({ accessToken: 'cy@test', expiresIn: 3600 });
+    expect(setSentryUser).toHaveBeenLastCalledWith('cy@test');
+
+    await useAuth.getState().clearSession();
+    expect(setSentryUser).toHaveBeenLastCalledWith(null);
+  });
+
   it('wipes the mirror, then the cache, then the stock apps on an account change', async () => {
     await useAuth.getState().setSession({ accessToken: 'anna@test', expiresIn: 3600 });
     expect(order).toEqual(['cancelAll', 'wipe', 'clear', 'resetBridge']);
@@ -81,7 +89,7 @@ describe('auth store', () => {
     await useAuth.getState().clearSession();
     expect(useAuth.getState().user).toBeNull();
     expect(store.get('lupira.calendar.userSub')).toBeUndefined();
-    expect(captureException).toHaveBeenCalledWith(fault, { tags: { area: 'bridge' } });
+    expect(reportOnce).toHaveBeenCalledWith(fault, 'bridge');
   });
 
   it('stops the sign-in when emptying the stock apps fails on an account change, with the cache already cleared', async () => {

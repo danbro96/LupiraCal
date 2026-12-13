@@ -17,9 +17,8 @@ vi.mock('../data/queries/bridgeSnapshot', () => ({
 }));
 vi.mock('../data/ids', () => ({ deterministicIdFor: vi.fn() }));
 vi.mock('./queryClient', () => ({ queryClient: { invalidateQueries: vi.fn() } }));
-vi.mock('@danbro96/lupira-expo-diagnostics/log', () => ({ logDebug: vi.fn(), detach: vi.fn() }));
-const captureException = vi.hoisted(() => vi.fn());
-vi.mock('@sentry/react-native', () => ({ captureException }));
+const reportOnce = vi.hoisted(() => vi.fn());
+vi.mock('@danbro96/lupira-expo-diagnostics/log', () => ({ logDebug: vi.fn(), detach: vi.fn(), reportOnce }));
 
 type Bridge = typeof import('./bridge');
 type Meta = typeof import('./meta');
@@ -114,7 +113,7 @@ describe('resetBridge', () => {
 
     await bridge.resetBridge();
     expect(calls).toEqual([`remove ${await generation()}`]);
-    expect(captureException).toHaveBeenCalledWith(fault, { tags: { area: 'bridge' } });
+    expect(reportOnce).toHaveBeenCalledWith(fault, 'bridge');
   });
 
   it('fails when removing the account fails', async () => {

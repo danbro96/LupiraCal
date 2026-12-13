@@ -145,7 +145,7 @@ describe('predictPlaces for a residency', () => {
 });
 
 describe('recentResidencies', () => {
-  const today = new Date(2026, 9, 12);
+  const today = Temporal.PlainDate.from('2026-10-12');
   const r = (contactId: string, placeId: string, movedIn: FuzzyDate | null, movedOut: FuzzyDate | null = null) =>
     ({ contactId, placeId, movedIn, movedOut });
 

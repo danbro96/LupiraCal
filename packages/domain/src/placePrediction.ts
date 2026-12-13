@@ -226,7 +226,7 @@ export function recentResidencies(
   residencies: readonly { contactId: string; placeId: string; movedIn?: FuzzyDate | null; movedOut?: FuzzyDate | null }[],
   contactId: string,
   excludePlaceIds: Iterable<string> = [],
-  today: Date = new Date(),
+  today?: Temporal.PlainDate,
 ): RecentResidency[] {
   const skip = new Set(excludePlaceIds);
   for (const r of residencies) {

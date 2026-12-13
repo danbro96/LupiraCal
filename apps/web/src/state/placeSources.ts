@@ -17,7 +17,7 @@ export function toPlaceUsage(rows: readonly PlaceUsageDto[]): PlaceUsage[] {
 }
 
 /** Current Home places of the given contacts, one entry per place. */
-export function currentHomes(rows: readonly ContactAddressRow[], contactIds: readonly string[], today = new Date()) {
+export function currentHomes(rows: readonly ContactAddressRow[], contactIds: readonly string[], today?: Temporal.PlainDate) {
   const wanted = new Set(contactIds);
   const byPlace = new Map<string, string[]>();
   for (const r of rows) {
@@ -48,7 +48,7 @@ export interface PlaceSourceInput {
   places: ReadonlyMap<string, PlaceDto>;
 }
 
-export function predictionSources(input: PlaceSourceInput, today = new Date()): PredictionSources {
+export function predictionSources(input: PlaceSourceInput, today?: Temporal.PlainDate): PredictionSources {
   return {
     usage: toPlaceUsage(input.usage),
     attendeeHomes: currentHomes(input.rows, input.attendeeIds, today),

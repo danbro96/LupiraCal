@@ -1,7 +1,6 @@
 import type { Tx } from '@danbro96/lupira-expo-sqlite/types';
 import type { SyncEngine } from '@danbro96/lupira-sync-engine/engine';
 import { getMeta, setMeta } from '@danbro96/lupira-sync-engine/metaStore';
-import * as Sentry from '@sentry/react-native';
 import { occurrenceKey } from '@lupira/cal-domain/seriesOccurrences';
 import { v7 as uuidv7 } from 'uuid';
 import type { AddressHint, BridgeInboxRow, BridgeSyncResult } from '../../modules/lupira-bridge/src';
@@ -17,7 +16,7 @@ import {
 } from '../domain/bridgeTranslate';
 import type { ContactDoc, ItemDoc, PlaceDoc, ResidencyDoc } from '../domain/docTypes';
 import { stamp, type ClientOp } from '../domain/ops';
-import { logDebug, detach } from '@danbro96/lupira-expo-diagnostics/log';
+import { logDebug, detach, reportOnce } from '@danbro96/lupira-expo-diagnostics/log';
 import { withHoldKeys } from './holdKeys';
 import { metaExclusive, readMeta, writeMeta } from './meta';
 import { queryClient } from './queryClient';
@@ -178,8 +177,7 @@ export async function resetBridge(): Promise<void> {
   try {
     await ensureBridgeAccount();
   } catch (e) {
-    logDebug('bridge', `re-adding the account failed: ${String(e)}`);
-    Sentry.captureException(e, { tags: { area: 'bridge' } });
+    reportOnce(e, 'bridge');
   }
 }
 
