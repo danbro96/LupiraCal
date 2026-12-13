@@ -24,6 +24,6 @@
     "orval": "^8.23.0"
   },
   "dependencies": {
-    "@danbro96/lupira-http": "0.3.0"
+    "@danbro96/lupira-http": "0.3.2"
   }
 }
