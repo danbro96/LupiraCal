@@ -271,11 +271,12 @@ export function ContactEditForm({ contact, residencies, onDone }: { contact: Con
         clearDeceased,
       });
       onDone();
-      // One refresh for the whole save: each step above skips its own.
-      queryClient.invalidateQueries({ queryKey: getGetMeQueryKey().slice(0, 1) });
-      queryClient.invalidateQueries({ queryKey: getGetContactContextQueryKey(contact.id).slice(0, 2) });
     } catch (e) {
       showSnack(errText(e) ?? 'Save failed.');
+    } finally {
+      // One refresh for the whole save, even a partial one: each step above skips its own.
+      queryClient.invalidateQueries({ queryKey: getGetMeQueryKey().slice(0, 1) });
+      queryClient.invalidateQueries({ queryKey: getGetContactContextQueryKey(contact.id).slice(0, 2) });
     }
   });
 
